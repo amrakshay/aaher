@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -221,7 +222,8 @@ private fun Chip(label: String, selected: Boolean, warn: Boolean = false, onClic
             .background(if (selected) accent else Color.Transparent)
             .border(1.dp, accent, RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     )
 }
 
@@ -314,9 +316,16 @@ private fun EntryRow(
     }
 }
 
-private fun subtitle(entry: EntryEntity, needsCheck: Boolean): String = when {
-    needsCheck -> "⚠ check this photo"
-    !entry.giverName.isNullOrBlank() -> entry.giverName
-    entry.kind == EntryKind.CASH -> "cash — no envelope"
-    else -> "name not added"
+/**
+ * The flag is a prefix, not a replacement: a row that says only "check this
+ * photo" has thrown away the name, which is the thing you were scanning the
+ * list for. The warning marks the row; it does not take it over.
+ */
+private fun subtitle(entry: EntryEntity, needsCheck: Boolean): String {
+    val body = when {
+        !entry.giverName.isNullOrBlank() -> entry.giverName
+        entry.kind == EntryKind.CASH -> "cash — no envelope"
+        else -> "name not added"
+    }
+    return if (needsCheck) "⚠  $body" else body
 }

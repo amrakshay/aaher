@@ -130,11 +130,15 @@ the person at the table needs to know, and how to get the data off afterwards.
 |---|---|
 | Builds | `./gradlew testDebugUnitTest assembleDebug` on macOS (JDK 21, SDK 37.2, build-tools 37.0.0) and on CI |
 | Permissions | the built APK asks for `CAMERA` and nothing else — checked on every CI run |
-| **Not yet** | anything else. The app is a build skeleton: the capture loop arrives in M2, amounts in M3, export in M4. See [docs/PLAN.md](docs/PLAN.md) §7 |
+| Tests | 90, including 50 concurrent serial allocations asserting no duplicate and no gap |
+| Emulator | the whole flow, and a **200-envelope dry run**: median 1.64s per envelope, 205 rows with 205 distinct serials, no crash ([docs/dry-run.md](docs/dry-run.md)) |
+| Killed mid-envelope | no row written, no number burned, staging cleared |
+| **Not yet** | **a real phone, at a real function.** Sun, battery over a whole evening, and the blur threshold against real envelopes are all untested — see [docs/dry-run.md](docs/dry-run.md) §3 |
 
-Honest status: **nothing in "How it works" is implemented yet.** It is specified, designed and
-agreed, and the repository builds. Treat the section above as what the app is being built to do,
-not what it currently does.
+Honest status: everything in "How it works" is implemented and has been exercised at the scale
+of a real function — **on an emulator**. The blur threshold in particular is still a guess: every
+shot the emulator took was flagged, which says nothing except that the number has not been tuned
+against real envelopes in hall lighting.
 
 ## Documentation
 
@@ -143,6 +147,7 @@ not what it currently does.
 | [docs/SPEC.md](docs/SPEC.md) | the problem, and the product decisions, with the reasoning |
 | [docs/PLAN.md](docs/PLAN.md) | the engineering record: stack, data model, the capture loop, milestones |
 | [docs/USAGE.md](docs/USAGE.md) | running a real function with it, and getting the data off |
+| [docs/dry-run.md](docs/dry-run.md) | how it is tested before a function, and what the last run gave |
 | [docs/mocks/](docs/mocks/index.html) | the screen designs, as one HTML page |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to work on it, and what is out of scope |
 | [SECURITY.md](SECURITY.md) | where the data lives and what protects it |

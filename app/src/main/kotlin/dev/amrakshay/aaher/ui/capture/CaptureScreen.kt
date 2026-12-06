@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -187,7 +188,7 @@ private fun ViewfinderOverlay(
             Modifier
                 .align(Alignment.Center)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0x59000000))
+                .background(Color(0x8C000000))
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -370,7 +371,11 @@ private fun Pill(text: String, onClick: (() -> Unit)? = null) {
             .clip(RoundedCornerShape(999.dp))
             .background(Color.Black.copy(alpha = 0.45f))
             .then(if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier)
-            .padding(horizontal = 13.dp, vertical = 7.dp),
+            // 48dp is the smallest thing a hurried thumb hits reliably. It sits
+            // in the top corner, away from where the hand rests on the shutter,
+            // so a bigger target here does not mean more accidental exits.
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
     )
 }
 

@@ -9,10 +9,28 @@ configure time, so the APK and the repository cannot ship disagreeing numbers.
 
 ## [Unreleased]
 
-The app does the whole job on a desk — capture, amounts, totals, export. What is left is proving
-it on a real phone at a real function. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
+The app does the whole job, and has been run at the scale of a real function on an emulator.
+What is left is the half of field-readiness that only a phone can answer: sun, battery, and the
+blur threshold against real envelopes. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
 
 ### Added
+
+- **Field-readiness, the part a desk can answer (M5).** A 200-envelope dry run against the real
+  camera stack — median 1.64s per envelope, 205 rows with 205 distinct serials and no gap, no
+  crash, nothing left in staging ([docs/dry-run.md](docs/dry-run.md)). The app killed mid-review
+  with an unkept photo came back with no row written, no number burned and staging cleared,
+  which is the whole reason the serial is taken on Keep rather than on the shutter.
+- Contrast is now asserted on every push (`ContrastTest`), over a palette kept as plain numbers
+  so the maths needs no Android runtime. It immediately caught the viewfinder's scrim at 2.7:1
+  against a white envelope in bright light — unreadable at arm's length — and the scrim is 55%
+  black rather than 35% because of it.
+- Tap targets that were under 48dp — the capture screen's back pill and the entries filters —
+  are not any more.
+
+### Changed
+
+- A row flagged for a blurry photo keeps showing the giver's name; the warning marks the row
+  instead of replacing the thing you were scanning the list for.
 
 - **Export (M4).** A summary screen with the grand total, the average over the envelopes that
   have been opened, and a per-function breakdown; from there, one ZIP through the share sheet

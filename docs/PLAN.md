@@ -3,7 +3,7 @@
 Companion to [SPEC.md](SPEC.md), which holds the problem statement and the locked product
 decisions. This document covers **how** we build it.
 
-Status: M0–M4 done, M5 next · Date: 2026-12-06
+Status: M0–M4 done; M5 done except what needs a real phone · Date: 2026-12-06
 
 ---
 
@@ -240,7 +240,7 @@ spot — closer to a double-tap than to a dialog.
 | **M2** ✓ | Capture | Home → New function → Capture → Review (Keep/Retake/Cancel); photos on disk, numbers on screen, undo | This is the app. Once this works it is already useful. **Done 2026-12-06**, walked through on an emulator |
 | **M3** ✓ | Entries + amounts | List, detail, amount and name entry, running total, retake of a committed entry, blur flagging + "Check photos" filter | Makes the data worth having, and makes bad photos findable while the envelopes are still in the tray. **Done 2026-12-06**, walked through on an emulator |
 | **M4** ✓ | Export | CSV + ZIP, share sheet | The "get it off the phone" escape hatch. **Done 2026-12-06**; the ZIP was pulled off an emulator and read |
-| **M5** | Field-readiness | Bright-light contrast pass, large tap targets, keep-screen-on, process-death test, a 200-envelope dry run | A wedding is a single-shot event. It gets tested before it gets used |
+| **M5** ◐ | Field-readiness | Bright-light contrast pass, large tap targets, keep-screen-on, process-death test, a 200-envelope dry run | A wedding is a single-shot event. It gets tested before it gets used. **2026-12-06**: contrast asserted in tests and the viewfinder scrim darkened because of it, tap targets at 48dp, process death and a 200-envelope run both clean ([docs/dry-run.md](dry-run.md)). **Not done: the parts that need a real phone** — sun, battery over a whole function, and the blur threshold against real envelopes |
 
 M2 is the point at which you could, at a pinch, use it. M5 is the point at which I would
 actually trust it with a real function.
@@ -258,9 +258,17 @@ Proportionate, not ceremonial:
   enough that it would eventually be switched off. The headline test fires 50 concurrent
   allocations across 8 threads and asserts 1..50 are each used exactly once — no duplicate and
   no hole.
-- **An instrumented smoke test** that captures 3 entries and asserts 3 rows and 3 files.
-- **Manual dry run** before the real event: 200 captures in a row, app killed mid-way,
-  confirm nothing is lost and numbering is unbroken.
+- **Contrast assertions over the palette** (`ContrastTest`). The capture screen is read at
+  arm's length outdoors; contrast is a functional requirement here, not a checkbox, and it is
+  exactly the kind of thing that rots the next time someone tunes a colour. The maths is a pure
+  function over `0xRRGGBB`, so every pairing the app draws — including white text over the
+  viewfinder's scrim against a bright scene — is asserted on every push. It caught the
+  viewfinder scrim at 2.7:1 and is the reason it is now 55% rather than 35% black.
+  **These numbers are not a substitute for holding a phone outdoors**: they say a pairing is not
+  obviously bad, not that it is readable in December sun.
+- **Dry run** driven over `adb` (`docs/dry-run.md`): 200 captures in a row against the real
+  camera stack, paced off the row count rather than fixed sleeps, then the app killed mid-review
+  to confirm nothing is lost and the numbering is unbroken.
 
 No UI unit tests for Compose layouts. They cost more than they catch at this size.
 
@@ -301,5 +309,14 @@ No UI unit tests for Compose layouts. They cost more than they catch at this siz
    total and filter counts following it, a retake replacing the photo while keeping the number.
 6. ~~M4: the export — CSV + ZIP through the share sheet.~~ Done — the ZIP was pulled off an
    emulator and read: the CSV, the photos (replaced versions included) and a plain README.
-7. M5 is all that is left, and it is the one that needs a real phone: contrast in daylight, a
-   200-envelope dry run, and a process-death test.
+7. ~~M5, the half that a desk can answer.~~ Done — 200 envelopes back to back at a median 1.64s
+   each with no duplicate and no gap, the app killed mid-review with nothing lost, contrast
+   asserted on every push, tap targets at 48dp.
+8. **What is left needs the phone that will be used**, and an afternoon:
+   - read the capture screen outdoors in sun, and darken the scrim again if it cannot be read;
+   - run the 200 through the real camera, on the charge it will start at, and see where the
+     battery lands;
+   - photograph thirty real envelopes in hall light and tune `Sharpness.SUSPECT_BELOW` against
+     them. Every shot on the emulator was flagged, which tells us nothing except that the
+     threshold is still a guess;
+   - hand it to whoever will sit at the table, with USAGE.md and nothing else, and watch.

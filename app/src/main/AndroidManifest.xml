@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       CAMERA is the only permission this app asks for, and the only one it ever
@@ -9,6 +10,18 @@
       Photos go to app-specific external storage, which needs no storage permission.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!--
+      CameraX's camera-view pulls in androidx.media3:media3-common for its video
+      integration, which this app does not use, and that declares
+      ACCESS_NETWORK_STATE. Stripped here rather than tolerated: the manifest is
+      the one place a reader can check the offline claim, and "we only use the
+      parts that do not need it" is not something a reader can verify.
+      CI fails the build if it ever comes back.
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="true" />
 
     <application

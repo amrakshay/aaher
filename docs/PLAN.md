@@ -3,7 +3,7 @@
 Companion to [SPEC.md](SPEC.md), which holds the problem statement and the locked product
 decisions. This document covers **how** we build it.
 
-Status: M0 and M1 done, M2 next · Date: 2026-12-06
+Status: M0, M1 and M2 done, M3 next · Date: 2026-12-06
 
 ---
 
@@ -237,7 +237,7 @@ spot — closer to a double-tap than to a dialog.
 |---|---|---|---|
 | **M0** ✓ | Build skeleton | Gradle project, `./gradlew testDebugUnitTest assembleDebug` green, debug APK produced, CI and release workflows in place | Proves the toolchain end to end before any logic exists. Highest-risk step, done first. **Done 2026-12-06**; not yet launched on the emulator |
 | **M1** ✓ | Data layer | Room DB, DAOs, `SerialAllocator`, `Money`; 20 unit tests green | Everything depends on numbering being correct. **Done 2026-12-06** |
-| **M2** | Capture | Home → New function → Capture → Review (Keep/Retake/Cancel); photos on disk, numbers on screen, undo | This is the app. Once this works it is already useful |
+| **M2** ✓ | Capture | Home → New function → Capture → Review (Keep/Retake/Cancel); photos on disk, numbers on screen, undo | This is the app. Once this works it is already useful. **Done 2026-12-06**, walked through on an emulator |
 | **M3** | Entries + amounts | List, detail, amount and name entry, running total, retake of a committed entry, blur flagging + "Check photos" filter | Makes the data worth having, and makes bad photos findable while the envelopes are still in the tray |
 | **M4** | Export | CSV + ZIP, share sheet | The "get it off the phone" escape hatch |
 | **M5** | Field-readiness | Bright-light contrast pass, large tap targets, keep-screen-on, process-death test, a 200-envelope dry run | A wedding is a single-shot event. It gets tested before it gets used |
@@ -294,5 +294,6 @@ No UI unit tests for Compose layouts. They cost more than they catch at this siz
    emulator**, which is the one part of M0 still unverified.
 3. ~~M1: the Room schema and `SerialAllocator`, with the concurrent-tap test.~~ Done — 20 tests
    green, schema exported to `app/schemas/` and committed.
-4. M2: the capture loop — CameraX, the review screen, photos on disk, undo.
+4. ~~M2: the capture loop — CameraX, the review screen, photos on disk, undo.~~ Done — walked
+   through on an emulator: create a function, capture, Keep, Retake, Cancel, Undo, and cash.
 5. Then M3→M5 in order.

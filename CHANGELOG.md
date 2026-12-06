@@ -9,10 +9,19 @@ configure time, so the APK and the repository cannot ship disagreeing numbers.
 
 ## [Unreleased]
 
-The repository is set up and builds; the app itself is a placeholder screen. Milestones are in
-[docs/PLAN.md](docs/PLAN.md) §7.
+The capture loop works end to end; what is missing is the entries list, amounts and export.
+Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
 
 ### Added
+
+- **The capture loop (M2).** Home → New function → Capture. One tap photographs an envelope, the
+  review step shows the number large with **Keep / Retake / Cancel**, and only Keep takes a
+  number and writes the row — so a cancelled shot leaves no hole in the series and no marked
+  envelope without a record. Blurry shots are flagged at capture from the Laplacian variance of a
+  thumbnail. "Cash — no envelope" photographs the notes down the same path and takes a number the
+  same way; only the row's kind differs. Undo removes the last entry and its photo. The screen
+  stays on while capture is on top, and the shutter is dead until CameraX has bound, so an early
+  tap cannot lose an envelope.
 
 - **The data layer (M1).** Room schema with a unique index on `(function, serial)`;
   `SerialAllocator`, which allocates and inserts in one transaction and retries a lost race

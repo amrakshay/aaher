@@ -149,6 +149,8 @@ against real envelopes in hall lighting.
 | [docs/PLAN.md](docs/PLAN.md) | the engineering record: stack, data model, the capture loop, milestones |
 | [docs/USAGE.md](docs/USAGE.md) | running a real function with it, and getting the data off |
 | [docs/dry-run.md](docs/dry-run.md) | how it is tested before a function, and what the last run gave |
+| [docs/compatibility.md](docs/compatibility.md) | which phones it runs on, what was checked on Android 7, and why Lollipop is a fork |
+| [docs/releasing.md](docs/releasing.md) | cutting a release: the signing key, the tag, what the workflow verifies |
 | [docs/mocks/](docs/mocks/index.html) | the screen designs, as one HTML page |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to work on it, and what is out of scope |
 | [SECURITY.md](SECURITY.md) | where the data lives and what protects it |

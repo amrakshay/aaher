@@ -9,9 +9,18 @@ configure time, so the APK and the repository cannot ship disagreeing numbers.
 
 ## [Unreleased]
 
-The app does the whole job, and has been run at the scale of a real function on an emulator.
-What is left is the half of field-readiness that only a phone can answer: sun, battery, and the
-blur threshold against real envelopes. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
+Nothing yet.
+
+## [0.1.0] — 2026-12-06
+
+First release. The app does the whole job and has been run at the scale of a real function —
+205 envelopes on a modern emulator, 41 on an Android 7 one — and the minified release build
+has been walked end to end. It has **not** been used at a real function on a real phone, which
+is why this is 0.1.0 and not 1.0.0: sun readability, battery across an evening, and the blur
+threshold against real envelopes are all still untested ([docs/dry-run.md](docs/dry-run.md) §3).
+
+Take it to a function with a notebook as backup. Milestones are in
+[docs/PLAN.md](docs/PLAN.md) §7.
 
 ### Added
 

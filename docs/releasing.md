@@ -13,8 +13,9 @@ upgraded by a build signed with the same one. Lose it and the only way forward i
 a new application id and every user uninstalling and reinstalling — losing their
 data, which for this app means a wedding's envelopes.
 
-The key is not in this repository and must never be. It lives in the repository's
-GitHub secrets and on whatever the owner keeps backups on.
+The key is not in this repository and must never be. It lives in three places:
+the macOS Keychain, which is the backup; the repository's GitHub secrets, which is
+how CI signs; and `~/.aaher/release.keystore`, which is only a cache of the first.
 
 ```bash
 mkdir -p ~/.aaher && keytool -genkeypair -v -keystore ~/.aaher/release.keystore -alias aaher -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=aaher, O=aaher, C=IN"
@@ -40,10 +41,38 @@ gh secret set AAHER_KEYSTORE_PASSWORD --repo amrakshay/aaher
 gh secret set AAHER_KEY_PASSWORD --repo amrakshay/aaher
 ```
 
-Back up `~/.aaher/release.keystore` and the password somewhere that survives this
-laptop. Without the secrets the workflow refuses to publish rather than quietly
-producing an unsigned APK — an unsigned build cannot upgrade an installed copy,
-and whoever is running the gift table would find that out at the wedding.
+Without the secrets the workflow refuses to publish rather than quietly producing
+an unsigned APK — an unsigned build cannot upgrade an installed copy, and whoever
+is running the gift table would find that out at the wedding.
+
+### Then put both in the Keychain
+
+This is the backup, and it is also what makes local signing work. The login
+keychain syncs through iCloud Keychain, so the key survives this laptop without
+anything being filed away by hand:
+
+```bash
+security add-generic-password -a aaher -s aaher-keystore-password -w
+```
+
+```bash
+security add-generic-password -a aaher -s aaher-keystore-base64 -w "$(base64 < ~/.aaher/release.keystore)"
+```
+
+The first prompts for the password rather than taking it on the command line.
+The second cannot — so clear that line out of your history afterwards if the
+shell keeps one.
+
+After that, [`tools/release-env.sh`](../tools/release-env.sh) signs a local
+release build, rebuilding `~/.aaher/release.keystore` from the Keychain first if
+the file is gone — a new machine, or a cleaned home directory:
+
+```bash
+source tools/release-env.sh && ./gradlew assembleRelease
+```
+
+This is the same arrangement as the nudge app, deliberately: one habit, two
+repositories, the account name and the `CN` being the only things that differ.
 
 ## Each release
 

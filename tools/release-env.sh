@@ -17,13 +17,9 @@
 # Both are under the account "aaher" in the login keychain, which syncs through
 # iCloud Keychain if that is on, which is also the backup.
 #
-# To create them the first time:
-#
-#   keytool -genkeypair -v -keystore ~/.aaher/release.keystore -alias aaher \
-#           -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=aaher"
-#   security add-generic-password -a aaher -s aaher-keystore-password -w '<password>'
-#   security add-generic-password -a aaher -s aaher-keystore-base64 \
-#           -w "$(base64 < ~/.aaher/release.keystore)"
+# Creating them the first time is a one-off done by a person, and the commands
+# live in docs/releasing.md rather than here, so there is only one copy to keep
+# right.
 #
 # The CN must stay "aaher": the release workflow checks the certificate's DN to
 # be sure the published APK was signed with this key and not an accidental one.

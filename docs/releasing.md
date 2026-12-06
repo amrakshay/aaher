@@ -17,6 +17,8 @@ The key is not in this repository and must never be. It lives in three places:
 the macOS Keychain, which is the backup; the repository's GitHub secrets, which is
 how CI signs; and `~/.aaher/release.keystore`, which is only a cache of the first.
 
+### 1. Make the key
+
 ```bash
 mkdir -p ~/.aaher && keytool -genkeypair -v -keystore ~/.aaher/release.keystore -alias aaher -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=aaher, O=aaher, C=IN"
 ```
@@ -24,32 +26,18 @@ mkdir -p ~/.aaher && keytool -genkeypair -v -keystore ~/.aaher/release.keystore 
 `keytool` asks for a keystore password and then a key password — pressing Return
 at the second makes it the same as the first, which is fine. The alias must be
 `aaher` and the certificate must read `CN=aaher`: the workflow verifies both, so
-a key made with different ones will fail the build rather than ship.
-
-Then hand the key and its password to GitHub. `gh secret set` with no value
-prompts for it, so nothing lands in shell history:
+a key made with different ones will fail the build rather than ship. It leaves
+the file world-readable, so:
 
 ```bash
-base64 -i ~/.aaher/release.keystore | gh secret set AAHER_KEYSTORE_BASE64 --repo amrakshay/aaher
+chmod 700 ~/.aaher && chmod 600 ~/.aaher/release.keystore
 ```
 
-```bash
-gh secret set AAHER_KEYSTORE_PASSWORD --repo amrakshay/aaher
-```
+### 2. Put the key and its password in the Keychain
 
-```bash
-gh secret set AAHER_KEY_PASSWORD --repo amrakshay/aaher
-```
-
-Without the secrets the workflow refuses to publish rather than quietly producing
-an unsigned APK — an unsigned build cannot upgrade an installed copy, and whoever
-is running the gift table would find that out at the wedding.
-
-### Then put both in the Keychain
-
-This is the backup, and it is also what makes local signing work. The login
-keychain syncs through iCloud Keychain, so the key survives this laptop without
-anything being filed away by hand:
+This is the backup — the login keychain syncs through iCloud Keychain — and it
+is what lets everything after this step read the password instead of asking you
+to retype it.
 
 ```bash
 security add-generic-password -a aaher -s aaher-keystore-password -w
@@ -59,13 +47,49 @@ security add-generic-password -a aaher -s aaher-keystore-password -w
 security add-generic-password -a aaher -s aaher-keystore-base64 -w "$(base64 < ~/.aaher/release.keystore)"
 ```
 
-The first prompts for the password rather than taking it on the command line.
-The second cannot — so clear that line out of your history afterwards if the
-shell keeps one.
+The first has `-w` last and no value, which `man security` calls the recommended
+form: it prompts, so the password stays out of your shell history. Neither
+command overwrites an existing item, so re-running one is safe — it just fails.
 
-After that, [`tools/release-env.sh`](../tools/release-env.sh) signs a local
-release build, rebuilding `~/.aaher/release.keystore` from the Keychain first if
-the file is gone — a new machine, or a cleaned home directory:
+Both must be typed at a real shell prompt. Run through anything that has no
+keyboard attached, the prompt reads EOF and stores an **empty** password without
+saying so.
+
+### 3. Hand the key to GitHub
+
+Piped from the Keychain rather than retyped: no password in the history, and no
+typo that would produce a secret which does not match the key — a mismatch only
+shows up as a failed release build.
+
+```bash
+base64 -i ~/.aaher/release.keystore | gh secret set AAHER_KEYSTORE_BASE64 --repo amrakshay/aaher
+```
+
+```bash
+security find-generic-password -a aaher -s aaher-keystore-password -w | gh secret set AAHER_KEYSTORE_PASSWORD --repo amrakshay/aaher
+```
+
+```bash
+security find-generic-password -a aaher -s aaher-keystore-password -w | gh secret set AAHER_KEY_PASSWORD --repo amrakshay/aaher
+```
+
+Without the secrets the workflow refuses to publish rather than quietly producing
+an unsigned APK — an unsigned build cannot upgrade an installed copy, and whoever
+is running the gift table would find that out at the wedding.
+
+### 4. Check it, before relying on it
+
+```bash
+source tools/release-env.sh && keytool -list -keystore "$AAHER_KEYSTORE" -storepass:env AAHER_KEYSTORE_PASSWORD -alias aaher
+```
+
+Sourcing the script succeeding means the Keychain password really does open the
+keystore; `keytool` printing `Owner: CN=aaher` means the workflow's certificate
+check will pass. `-storepass:env` keeps the password out of the command line.
+
+That script is also how a local release build signs, rebuilding
+`~/.aaher/release.keystore` from the Keychain first if the file is gone — a new
+machine, or a cleaned home directory:
 
 ```bash
 source tools/release-env.sh && ./gradlew assembleRelease

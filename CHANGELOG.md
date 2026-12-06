@@ -14,6 +14,13 @@ The repository is set up and builds; the app itself is a placeholder screen. Mil
 
 ### Added
 
+- **The data layer (M1).** Room schema with a unique index on `(function, serial)`;
+  `SerialAllocator`, which allocates and inserts in one transaction and retries a lost race
+  rather than surfacing it; `Money`, which keeps amounts as integer paise and formats them in
+  Indian grouping. 20 unit tests, including 50 concurrent allocations asserting that 1..50 are
+  each used exactly once.
+- Decisions 9-12: the launcher label is **आहेर**; the screen stays on during capture; the number
+  is not spoken aloud; one phone per function.
 - The product decisions, with the reasoning behind each ([docs/SPEC.md](docs/SPEC.md)):
   per-function numbering with a prefix written on the envelope, a "Cash — no envelope" entry that
   still takes a number, amounts entered in the app, no names typed during capture, local-only

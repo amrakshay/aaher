@@ -3,7 +3,7 @@
 Companion to [SPEC.md](SPEC.md), which holds the problem statement and the locked product
 decisions. This document covers **how** we build it.
 
-Status: M0 done, M1 next · Date: 2026-12-06
+Status: M0 and M1 done, M2 next · Date: 2026-12-06
 
 ---
 
@@ -87,10 +87,10 @@ aaher/
         MainActivity.kt         # M0 placeholder screen                          ✓
         domain/
           DisplayNumber.kt      # prefix + serial -> "W-128"                     ✓
-          SerialAllocator.kt    # next number, atomically            (M1)
-          Money.kt              # paise, Indian grouping             (M3)
+          Money.kt              # paise, Indian grouping                          ✓
         data/
-          AaherDatabase.kt      FunctionEntity.kt  EntryEntity.kt    (M1)
+          AaherDatabase.kt  Entities.kt  Daos.kt                                 ✓
+          SerialAllocator.kt    # next number, atomically; the race test         ✓
           PhotoStore.kt         # where files go, naming, retakes    (M2)
           CsvExporter.kt        # CSV + ZIP                          (M4)
         ui/
@@ -100,8 +100,10 @@ aaher/
           capture/  CaptureScreen.kt   ReviewScreen.kt               (M2)
           entries/  EntriesScreen.kt   EntryDetailScreen.kt          (M3)
           summary/  SummaryScreen.kt                                 (M4)
-    src/test/kotlin/dev/amrakshay/aaher/domain/
-      DisplayNumberTest.kt                                                       ✓
+    schemas/                    # exported Room schema, committed for migrations  ✓
+    src/test/kotlin/dev/amrakshay/aaher/
+      domain/DisplayNumberTest.kt  domain/MoneyTest.kt                           ✓
+      data/SerialAllocatorTest.kt  # Robolectric; includes the 50-way race        ✓
 ```
 
 Flat and boring on purpose. No `core/`, no feature modules, no abstraction layers that exist
@@ -234,7 +236,7 @@ spot — closer to a double-tap than to a dialog.
 | # | Milestone | Deliverable | Why this order |
 |---|---|---|---|
 | **M0** ✓ | Build skeleton | Gradle project, `./gradlew testDebugUnitTest assembleDebug` green, debug APK produced, CI and release workflows in place | Proves the toolchain end to end before any logic exists. Highest-risk step, done first. **Done 2026-12-06**; not yet launched on the emulator |
-| **M1** | Data layer | Room DB, DAOs, serial allocation with a test for the race | Everything depends on numbering being correct |
+| **M1** ✓ | Data layer | Room DB, DAOs, `SerialAllocator`, `Money`; 20 unit tests green | Everything depends on numbering being correct. **Done 2026-12-06** |
 | **M2** | Capture | Home → New function → Capture → Review (Keep/Retake/Cancel); photos on disk, numbers on screen, undo | This is the app. Once this works it is already useful |
 | **M3** | Entries + amounts | List, detail, amount and name entry, running total, retake of a committed entry, blur flagging + "Check photos" filter | Makes the data worth having, and makes bad photos findable while the envelopes are still in the tray |
 | **M4** | Export | CSV + ZIP, share sheet | The "get it off the phone" escape hatch |
@@ -251,6 +253,11 @@ Proportionate, not ceremonial:
 
 - **Unit tests** for serial allocation (including concurrent taps), CSV generation and money
   formatting. These are where a bug is silent and expensive.
+- **Room tests run on the JVM via Robolectric**, not on an emulator. The allocator's guarantee
+  is only worth anything if CI checks it on every push, and an emulator in CI would be slow
+  enough that it would eventually be switched off. The headline test fires 50 concurrent
+  allocations across 8 threads and asserts 1..50 are each used exactly once — no duplicate and
+  no hole.
 - **An instrumented smoke test** that captures 3 entries and asserts 3 rows and 3 files.
 - **Manual dry run** before the real event: 200 captures in a row, app killed mid-way,
   confirm nothing is lost and numbering is unbroken.
@@ -259,15 +266,24 @@ No UI unit tests for Compose layouts. They cost more than they catch at this siz
 
 ---
 
-## 9. Open questions (none blocking)
+## 9. Open questions — all answered 2026-12-06
 
-1. **App icon and name on the home screen** — "Aaher", or Devanagari "आहेर"?
-2. **Keep-screen-on during capture** — I would say yes, always, while the capture screen is
-   open. Say if you would rather it dim normally.
-3. **Should the number be spoken aloud** (TTS) after capture? It would let the operator keep
-   their eyes on the envelope. Not in v1 unless you want it.
-4. **Multiple phones** is out of scope per the spec — worth confirming you are fine running
-   one phone per function, not per queue.
+1. **Name on the home screen** → **आहेर**, in Devanagari. The launcher label only; the
+   repository, the package and everything written down stay `aaher` / "Aaher", because a
+   Devanagari identifier in a build file or a filename is a portability problem for no gain.
+   Devanagari has been in Android's bundled fonts since well before API 26, so there is no
+   tofu risk on any phone the app supports.
+2. **Keep-screen-on during capture** → **yes**, whenever the capture screen is on top, and
+   nowhere else. `FLAG_KEEP_SCREEN_ON` while that screen is composed, released when it leaves.
+   The phone must never lock between two guests, and the operator's hands are full. The cost is
+   battery, which is why [USAGE.md](USAGE.md) §2 opens by telling you to bring a power bank.
+3. **Speaking the number aloud** → **no**, not in v1. Dropped rather than deferred: a wedding
+   hall is loud enough that it would be unreliable, and it is a feature whose failure mode is
+   the operator writing a number they misheard.
+4. **One phone per function** → **confirmed.** Several phones sharing one sequence needs them
+   to agree on the next number, which needs a network, which this app deliberately does not
+   have. If one queue is not enough, run a second *function* ("Wedding — gate 2") with its own
+   prefix rather than a second phone on the same series.
 
 ---
 
@@ -276,5 +292,7 @@ No UI unit tests for Compose layouts. They cost more than they catch at this siz
 1. ~~HTML mocks of all the screens, reviewed and corrected.~~ Done — `docs/mocks/index.html`.
 2. ~~M0 build skeleton.~~ Done — builds and tests green here; **not yet launched on the
    emulator**, which is the one part of M0 still unverified.
-3. M1: the Room schema and `SerialAllocator`, with the concurrent-tap test.
-4. Then M2→M5 in order.
+3. ~~M1: the Room schema and `SerialAllocator`, with the concurrent-tap test.~~ Done — 20 tests
+   green, schema exported to `app/schemas/` and committed.
+4. M2: the capture loop — CameraX, the review screen, photos on disk, undo.
+5. Then M3→M5 in order.

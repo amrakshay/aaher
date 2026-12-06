@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Aaher</string>
+    <!-- The launcher label is Devanagari by choice (docs/PLAN.md §9). The package,
+         the repository and the build files stay "aaher": a non-ASCII identifier
+         in a filename or a Gradle coordinate is a portability problem for no gain.
+         Devanagari is in Android's bundled fonts well below minSdk 26, so this
+         does not render as tofu on any phone the app supports. -->
+    <string name="app_name">आहेर</string>
 </resources>

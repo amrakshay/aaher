@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 // The version comes from the repository's VERSION file, so a release is one edit
@@ -61,10 +62,41 @@ android {
         compose = true
     }
 
+    // Robolectric needs the real android resources and manifest to stand up an
+    // Android runtime on the JVM. Without this the Room tests cannot open a
+    // database and fail with a confusing "not mocked" error instead.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     kotlin {
         jvmToolchain(21)
     }
 }
+
+// The schema is exported to app/schemas and committed. Room needs the previous
+// schema to generate and test a migration, and the day that matters is the day
+// someone has real envelopes in a database on their phone.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.generateKotlin", "true")
+}
+
+// Robolectric fetches an android-all jar on first run through an embedded Maven
+// resolver, which reads ~/.m2/settings.xml. A <localRepository> written with a
+// "${'$'}{user.home}" placeholder is expanded by Maven itself but NOT by that resolver,
+// so it takes the placeholder literally and writes a 144 MB directory of that
+// name inside app/. Pin the local repository to a real absolute path instead;
+// this is also what CI caches rather than re-downloading each run.
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "maven.repo.local",
+        File(System.getProperty("user.home"), ".m2/repository").absolutePath,
+    )
+}
+
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -79,5 +111,12 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
 
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

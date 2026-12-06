@@ -17,6 +17,12 @@ local.properties
 /exports/
 *.csv
 
+# Robolectric's resolver takes a "${user.home}" placeholder in ~/.m2/settings.xml
+# literally and writes a 144 MB directory of that name. app/build.gradle.kts pins
+# maven.repo.local so it does not happen; this is the safety net, because that is
+# an expensive thing to commit by accident.
+${user.home}/
+
 # Editors and OS
 .DS_Store
 .idea/

@@ -41,6 +41,10 @@ capture.
 | 6 | Platform | **Native Android app.** Fully offline, fast, no hangs. Not a web app. |
 | 7 | After each shot | **An explicit review step: Keep / Retake / Cancel.** Nothing is committed until the operator chooses. See below — this is free in wall-clock terms and removes a whole class of errors. |
 | 8 | Blurry photos | Flagged automatically at capture (sharpness score) and surfaced on the review screen, plus a "Check photos" filter on the entries list as a backstop. A retake keeps the same number; the replaced photo is kept until export. |
+| 9 | Name on the home screen | **आहेर**, in Devanagari — the launcher label only. The package, repository and docs stay `aaher`. |
+| 10 | Screen timeout during capture | **Keep the screen on** while the capture screen is on top, and nowhere else. The phone must not lock between two guests. |
+| 11 | Speaking the number aloud | **No**, dropped for v1. A wedding hall is too loud for it to be reliable, and its failure mode is a misheard number written on an envelope. |
+| 12 | Several phones at once | **No.** One phone per function. A shared number sequence would need a network. If one queue is not enough, run a second function with its own prefix. |
 
 ## The review step
 

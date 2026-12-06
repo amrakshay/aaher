@@ -1,0 +1,70 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. If this is about a number that went missing or appeared twice,
+        please fill in the numbering section: that is the one class of bug that costs real money,
+        and the detail there is how it gets traced quickly.
+
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - Capture (shutter, speed, the camera)
+        - Review (Keep / Retake / Cancel)
+        - Numbering (a number skipped, repeated or wrong)
+        - Photos (missing, blurry, wrong entry)
+        - Amounts and totals
+        - Export (CSV or ZIP)
+        - Setting up a function
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: numbering
+    attributes:
+      label: Numbering (only if a number went wrong)
+      description: |
+        - The function's prefix, and the numbers either side of the problem.
+        - Does the envelope physically exist with that number written on it?
+        - Was Cancel, Retake or Undo used around then?
+        - Was the app killed, or the phone locked, during the function?
+
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version
+      placeholder: "Pixel 6a, Android 14"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: From the release you installed, or the commit you built.
+      placeholder: "0.1.0"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: App log
+      description: |
+        With the phone connected over ADB:
+        ```
+        adb logcat -d | grep -i aaher
+        ```
+      render: shell

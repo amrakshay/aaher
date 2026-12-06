@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaher — screen mockups</title>
+<style>
+  :root{
+    --marigold:#E8A317;
+    --marigold-dark:#C8860A;
+    --maroon:#7A1F2B;
+    --maroon-light:#9B3443;
+    --cream:#FFF8ED;
+    --ink:#1A1512;
+    --ink-60:#6B625A;
+    --ink-40:#9A9088;
+    --line:#E8DFD1;
+    --surface:#FFFFFF;
+    --green:#2E7D4F;
+    --radius:16px;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    background:#F2EDE4;
+    color:var(--ink);
+    padding:48px 32px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page-head{max-width:1400px;margin:0 auto 48px}
+  .page-head h1{font-size:34px;font-weight:700;letter-spacing:-.02em}
+  .page-head .sub{color:var(--ink-60);margin-top:8px;font-size:15px;line-height:1.6;max-width:720px}
+  .page-head .meta{margin-top:16px;font-size:13px;color:var(--ink-40)}
+
+  .rail{
+    max-width:1400px;margin:0 auto;
+    display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;
+  }
+  .slot{width:340px}
+  .slot-head{margin-bottom:14px}
+  .slot-head .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--maroon);color:#fff;font-size:12px;font-weight:600;
+    margin-right:8px;vertical-align:2px;
+  }
+  .slot-head .t{font-size:16px;font-weight:650}
+  .slot-head .d{font-size:13px;color:var(--ink-60);margin-top:6px;line-height:1.55}
+
+  /* ---- phone frame ---- */
+  .phone{
+    width:340px;height:720px;
+    background:#111;border-radius:38px;padding:10px;
+    box-shadow:0 18px 50px rgba(26,21,18,.18), 0 2px 6px rgba(26,21,18,.1);
+    position:relative;
+  }
+  .screen{
+    width:100%;height:100%;
+    background:var(--cream);border-radius:29px;overflow:hidden;
+    display:flex;flex-direction:column;position:relative;
+  }
+  .statusbar{
+    height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;font-weight:600;color:var(--ink);
+  }
+  .statusbar.on-dark{color:#fff}
+  .statusbar .icons{letter-spacing:2px;font-size:10px}
+
+  .appbar{
+    flex:0 0 auto;padding:10px 18px 14px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .appbar h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  .appbar .back{font-size:20px;color:var(--ink);line-height:1}
+  .appbar .spacer{flex:1}
+  .appbar .act{font-size:13px;font-weight:600;color:var(--maroon)}
+
+  .body{flex:1;overflow:hidden;padding:0 18px}
+  .body.pad{padding:0 18px 18px}
+
+  /* ---- generic bits ---- */
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:12px;
+  }
+  .row{display:flex;align-items:center;gap:12px}
+  .muted{color:var(--ink-60);font-size:13px}
+  .tiny{font-size:11px;color:var(--ink-40);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+
+  .fn-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;
+  }
+  .fn-badge{
+    width:46px;height:46px;flex:0 0 46px;border-radius:14px;
+    background:linear-gradient(145deg,var(--marigold),var(--marigold-dark));
+    color:#fff;font-weight:700;font-size:19px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .fn-badge.done{background:var(--line);color:var(--ink-40)}
+  .fn-meta{flex:1;min-width:0}
+  .fn-meta .nm{font-size:16px;font-weight:650}
+  .fn-meta .dt{font-size:12.5px;color:var(--ink-60);margin-top:3px}
+  .fn-right{text-align:right}
+  .fn-right .ct{font-size:17px;font-weight:700}
+  .fn-right .lb{font-size:11px;color:var(--ink-40)}
+
+  .fab{
+    position:absolute;left:18px;right:18px;bottom:20px;
+    height:54px;border-radius:27px;
+    background:var(--maroon);color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:16px;font-weight:650;
+    box-shadow:0 8px 22px rgba(122,31,43,.32);
+  }
+
+  /* ---- capture screen ---- */
+  .viewfinder{
+    position:absolute;inset:0;border-radius:29px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 38%, #5c5347 0%, #332d26 55%, #1a1714 100%);
+  }
+  .envelope{
+    position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-3deg);
+    width:210px;height:140px;border-radius:6px;
+    background:linear-gradient(160deg,#FBF4E6,#EADFC8);
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .envelope:after{
+    content:'';position:absolute;top:0;left:0;right:0;height:62px;
+    background:linear-gradient(160deg,#F2E7D2,#E0D2B6);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+  }
+  .envelope .nm{
+    position:relative;z-index:2;margin-top:34px;
+    font-family:'Segoe Script','Bradley Hand',cursive;
+    font-size:16px;color:#4a3f33;
+  }
+  .cap-top{
+    position:absolute;top:30px;left:0;right:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 18px;z-index:5;
+  }
+  .chip-fn{
+    background:rgba(0,0,0,.45);backdrop-filter:blur(6px);
+    color:#fff;font-size:12.5px;font-weight:600;
+    padding:7px 13px;border-radius:999px;
+  }
+  .chip-ct{
+    background:rgba(0,0,0,.45);backdrop-filter:blur(6px);
+    color:#fff;font-size:12.5px;font-weight:600;
+    padding:7px 13px;border-radius:999px;
+  }
+  .next-num{
+    position:absolute;left:0;right:0;top:50%;z-index:5;text-align:center;
+  }
+  .next-num .lbl{
+    color:rgba(255,255,255,.72);font-size:11px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.14em;
+  }
+  .next-num .val{
+    color:#fff;font-size:60px;font-weight:800;letter-spacing:-.02em;line-height:1.05;
+    margin-top:4px;text-shadow:0 3px 18px rgba(0,0,0,.6);
+  }
+  .cap-bottom{
+    position:absolute;left:0;right:0;bottom:0;z-index:5;
+    padding:18px 18px 24px;
+    background:linear-gradient(to top,rgba(0,0,0,.72),transparent);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .shutter{
+    width:88px;height:88px;border-radius:50%;
+    background:#fff;border:6px solid rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 22px rgba(0,0,0,.4);cursor:pointer;
+  }
+  .shutter .inner{
+    width:66px;height:66px;border-radius:50%;
+    background:linear-gradient(145deg,var(--marigold),var(--marigold-dark));
+  }
+  .side-btn{
+    width:68px;text-align:center;color:#fff;
+  }
+  .side-btn .ic{
+    width:52px;height:52px;margin:0 auto 5px;border-radius:50%;
+    background:rgba(255,255,255,.16);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;font-size:21px;
+  }
+  .side-btn .tx{font-size:10.5px;font-weight:600;line-height:1.25;opacity:.92}
+
+  /* ---- review overlay (Keep / Retake / Cancel) ---- */
+  .review{
+    position:absolute;inset:0;z-index:20;border-radius:29px;overflow:hidden;
+    display:none;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 42%,#6a6054 0%,#39322a 55%,#1c1916 100%);
+  }
+  .review.show{display:flex}
+  .review .shot{
+    position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-3deg);
+    width:218px;height:146px;border-radius:6px;
+    background:linear-gradient(160deg,#FBF4E6,#EADFC8);
+    box-shadow:0 16px 38px rgba(0,0,0,.5);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;
+    font-family:'Segoe Script','Bradley Hand',cursive;font-size:16px;color:#4a3f33;
+  }
+  .review .shot.blurry{filter:blur(2.4px)}
+  .rv-top{
+    position:absolute;top:44px;left:0;right:0;z-index:4;text-align:center;
+  }
+  .rv-top .lbl{
+    color:rgba(255,255,255,.75);font-size:11px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.16em;
+  }
+  .rv-top .val{
+    color:#fff;font-size:54px;font-weight:800;letter-spacing:-.02em;line-height:1.05;
+    margin-top:3px;text-shadow:0 3px 20px rgba(0,0,0,.65);
+  }
+  .rv-blur{
+    position:absolute;top:168px;left:22px;right:22px;z-index:4;
+    background:rgba(232,163,23,.95);border-radius:11px;
+    padding:9px 12px;color:#4a3708;font-size:12.5px;font-weight:650;
+    display:none;align-items:center;gap:8px;
+  }
+  .rv-blur.show{display:flex}
+  .rv-bottom{
+    position:absolute;left:0;right:0;bottom:0;z-index:5;
+    padding:18px 18px 24px;
+    background:linear-gradient(to top,rgba(0,0,0,.78),transparent);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .keep{
+    width:88px;height:88px;border-radius:50%;
+    background:linear-gradient(145deg,#3E9A63,#2E7D4F);
+    border:5px solid rgba(255,255,255,.3);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:38px;font-weight:700;
+    box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;
+  }
+  .rv-side{width:68px;text-align:center;color:#fff;cursor:pointer}
+  .rv-side .ic{
+    width:52px;height:52px;margin:0 auto 5px;border-radius:50%;
+    background:rgba(255,255,255,.17);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;font-size:21px;
+  }
+  .rv-side .tx{font-size:10.5px;font-weight:600;line-height:1.25;opacity:.92}
+  .rv-side.danger .ic{background:rgba(220,80,80,.3)}
+
+  /* ---- form ---- */
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:12.5px;font-weight:650;color:var(--ink-60);margin-bottom:7px}
+  .input{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:12px;
+    padding:13px 14px;font-size:16px;font-weight:550;
+  }
+  .input.ph{color:var(--ink-40);font-weight:450}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1.5px solid var(--line);background:var(--surface);
+    border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;color:var(--ink-60);
+  }
+  .chip.sel{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .prefix-note{
+    margin-top:10px;background:#FDF3DC;border:1px solid #F0DFB4;border-radius:12px;
+    padding:11px 13px;font-size:12.5px;color:#6B5518;line-height:1.5;
+  }
+  .prefix-note b{font-weight:700}
+
+  /* ---- entries list ---- */
+  .total-bar{
+    background:linear-gradient(135deg,var(--maroon),var(--maroon-light));
+    border-radius:var(--radius);padding:15px 17px;margin-bottom:14px;color:#fff;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .total-bar .lb{font-size:11.5px;opacity:.82;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .total-bar .vl{font-size:25px;font-weight:750;margin-top:3px;letter-spacing:-.01em}
+  .total-bar .rt{text-align:right}
+  .total-bar .rt .n{font-size:19px;font-weight:700}
+  .total-bar .rt .s{font-size:11px;opacity:.82}
+
+  .filters{display:flex;gap:7px;margin-bottom:12px}
+  .filters .f{
+    font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink-60);
+  }
+  .filters .f.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .entry{
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:10px;margin-bottom:9px;
+  }
+  .thumb{
+    width:50px;height:50px;flex:0 0 50px;border-radius:10px;
+    background:linear-gradient(160deg,#F2E7D2,#DDCFB2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:#8a7a5e;font-weight:700;
+  }
+  .thumb.cash{background:linear-gradient(160deg,#DCEFE2,#B8DCC6);color:#3c6b4f}
+  .entry .en-no{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .entry .en-nm{font-size:12.5px;color:var(--ink-60);margin-top:2px}
+  .entry .en-mid{flex:1;min-width:0}
+  .entry .en-amt{font-size:15.5px;font-weight:700}
+  .entry .en-amt.pending{color:var(--marigold-dark);font-size:13px;font-weight:650}
+
+  /* ---- detail ---- */
+  .photo-big{
+    height:235px;border-radius:14px;margin-bottom:16px;
+    background:radial-gradient(ellipse at 50% 45%,#5c5347,#2a251f);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  }
+  .photo-big .env{
+    width:200px;height:132px;border-radius:5px;transform:rotate(-2deg);
+    background:linear-gradient(160deg,#FBF4E6,#EADFC8);
+    box-shadow:0 10px 26px rgba(0,0,0,.4);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;
+    font-family:'Segoe Script','Bradley Hand',cursive;font-size:15px;color:#4a3f33;
+  }
+  .photo-big .tag{
+    position:absolute;top:11px;left:11px;
+    background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;
+    padding:5px 11px;border-radius:8px;
+  }
+  .amt-input{
+    border:1.5px solid var(--marigold);background:#FFFCF4;border-radius:12px;
+    padding:13px 14px;display:flex;align-items:center;gap:8px;
+  }
+  .amt-input .rs{font-size:19px;color:var(--ink-40);font-weight:600}
+  .amt-input .vv{font-size:23px;font-weight:750;letter-spacing:-.01em}
+  .keypad{
+    position:absolute;left:0;right:0;bottom:0;background:#E4DED3;
+    padding:8px 6px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  }
+  .keypad .k{
+    background:#fff;border-radius:8px;height:42px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:550;
+  }
+  .keypad .k.wide{grid-column:span 1}
+
+  /* ---- summary ---- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  }
+  .stat .lb{font-size:11px;color:var(--ink-40);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+  .stat .vl{font-size:21px;font-weight:750;margin-top:4px;letter-spacing:-.01em}
+  .stat .vl.sm{font-size:17px}
+  .warn{
+    background:#FDF3DC;border:1px solid #F0DFB4;border-radius:14px;
+    padding:12px 14px;margin-bottom:12px;font-size:13px;color:#6B5518;line-height:1.5;
+  }
+  .brk{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+  .brk:last-child{border-bottom:none}
+  .brk .l{font-size:14px;font-weight:600}
+  .brk .l span{font-size:12px;color:var(--ink-40);font-weight:500;margin-left:6px}
+  .brk .r{font-size:15px;font-weight:700}
+  .exp-btn{
+    border:1.5px solid var(--maroon);color:var(--maroon);border-radius:12px;
+    padding:13px;text-align:center;font-size:15px;font-weight:650;margin-top:4px;
+  }
+
+  .notes{
+    max-width:1400px;margin:64px auto 0;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 32px;
+  }
+  .notes h3{font-size:18px;font-weight:700;margin-bottom:14px}
+  .notes ul{margin-left:20px;line-height:1.85;font-size:14.5px;color:#3a332c}
+  .notes li{margin-bottom:4px}
+  .notes code{background:#F2EDE4;padding:2px 6px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Aaher — screen mockups</h1>
+  <p class="sub">
+    Static mockups of all five screens, to agree on layout and wording before any Kotlin is written.
+    Not a real app — but the capture shutter below is clickable, because the capture interaction is
+    the only one worth feeling rather than looking at.
+  </p>
+  <p class="meta">v0.1 · 2026-12-06 · matches SPEC.md decisions · sample data is fictional</p>
+</div>
+
+<div class="rail">
+
+  <!-- 1. HOME -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">1</span><span class="t">Home</span></div>
+      <div class="d">Every function in one list. Tap one to resume capture — it never restarts the numbering.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+      <div class="appbar"><h2>Aaher</h2><div class="spacer"></div><div class="act">Export all</div></div>
+      <div class="body">
+        <div class="tiny" style="margin:4px 0 10px">Rahatwal–Deshpande · Dec 2026</div>
+
+        <div class="fn-card">
+          <div class="fn-badge">H</div>
+          <div class="fn-meta"><div class="nm">Haldi</div><div class="dt">Sat, 12 Dec · all amounts filled</div></div>
+          <div class="fn-right"><div class="ct">64</div><div class="lb">envelopes</div></div>
+        </div>
+
+        <div class="fn-card">
+          <div class="fn-badge">M</div>
+          <div class="fn-meta"><div class="nm">Mehendi</div><div class="dt">Sun, 13 Dec · 9 amounts pending</div></div>
+          <div class="fn-right"><div class="ct">88</div><div class="lb">envelopes</div></div>
+        </div>
+
+        <div class="fn-card" style="border-color:var(--marigold);box-shadow:0 0 0 2px rgba(232,163,23,.16)">
+          <div class="fn-badge">W</div>
+          <div class="fn-meta"><div class="nm">Wedding</div><div class="dt">Mon, 14 Dec · in progress now</div></div>
+          <div class="fn-right"><div class="ct">127</div><div class="lb">envelopes</div></div>
+        </div>
+
+        <div class="fn-card">
+          <div class="fn-badge done">R</div>
+          <div class="fn-meta"><div class="nm">Reception</div><div class="dt">Tue, 15 Dec · not started</div></div>
+          <div class="fn-right"><div class="ct">0</div><div class="lb">envelopes</div></div>
+        </div>
+      </div>
+      <div class="fab"><span style="font-size:20px">＋</span> New function</div>
+    </div></div>
+  </div>
+
+  <!-- 2. NEW FUNCTION -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">2</span><span class="t">New function</span></div>
+      <div class="d">Filled once, before guests arrive. The prefix is what the operator writes on the envelope, so it is shown back to them explicitly.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+      <div class="appbar"><span class="back">←</span><h2 style="font-size:19px">New function</h2></div>
+      <div class="body pad">
+        <div class="field">
+          <label>FUNCTION</label>
+          <div class="chips">
+            <div class="chip sel">Haldi</div><div class="chip">Mehendi</div>
+            <div class="chip">Engagement</div><div class="chip">Wedding</div>
+            <div class="chip">Reception</div><div class="chip">＋ Other</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>DATE</label>
+          <div class="input">Sat, 12 December 2026</div>
+        </div>
+        <div class="field">
+          <label>ENVELOPE PREFIX</label>
+          <div class="chips">
+            <div class="chip sel" style="font-size:16px;padding:9px 19px">H</div>
+            <div class="chip">HA</div>
+            <div class="chip">1</div>
+            <div class="chip">＋ Custom</div>
+          </div>
+          <div class="prefix-note">
+            Envelopes will be numbered <b>H-1, H-2, H-3 …</b><br>
+            Write exactly what the screen shows on each envelope.
+          </div>
+        </div>
+      </div>
+      <div class="fab">Start capturing →</div>
+    </div></div>
+  </div>
+
+  <!-- 3. CAPTURE -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">3</span><span class="t">Capture — the hero screen</span></div>
+      <div class="d"><b>Tap the shutter</b> to see the confirmation. One tap per envelope, nothing typed, number stays on screen long enough to copy onto the envelope.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="viewfinder"></div>
+      <div class="envelope"><span class="nm">श्री. व सौ. कुलकर्णी</span></div>
+
+      <div class="statusbar on-dark" style="position:relative;z-index:6"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+
+      <div class="cap-top">
+        <div class="chip-fn">⬤ Wedding · W</div>
+        <div class="chip-ct" id="count">127 done</div>
+      </div>
+
+      <div class="next-num">
+        <div class="lbl">Next number</div>
+        <div class="val" id="nextNum" style="font-size:34px;opacity:.82">W-128</div>
+      </div>
+
+      <div class="cap-bottom">
+        <div class="side-btn">
+          <div class="ic">₹</div>
+          <div class="tx">Cash<br>no envelope</div>
+        </div>
+        <div class="shutter" id="shutter"><div class="inner"></div></div>
+        <div class="side-btn">
+          <div class="ic">↩</div>
+          <div class="tx">Undo<br>last</div>
+        </div>
+      </div>
+
+      <!-- review state, shown after the shutter -->
+      <div class="review" id="review">
+        <div class="shot" id="shot">श्री. व सौ. कुलकर्णी</div>
+        <div class="statusbar on-dark" style="position:relative;z-index:6"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+        <div class="rv-top">
+          <div class="lbl">Write this on the envelope</div>
+          <div class="val" id="reviewNum">W-128</div>
+        </div>
+        <div class="rv-blur" id="blurWarn">⚠ Looks blurry — retake?</div>
+        <div class="rv-bottom">
+          <div class="rv-side" id="btnRetake">
+            <div class="ic">⟳</div>
+            <div class="tx">Retake<br>same number</div>
+          </div>
+          <div class="keep" id="btnKeep">✓</div>
+          <div class="rv-side danger" id="btnCancel">
+            <div class="ic">✕</div>
+            <div class="tx">Cancel<br>drop it</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3b. REVIEW (static, with the blur case) -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">3b</span><span class="t">Review — Keep / Retake / Cancel</span></div>
+      <div class="d">Shown after every shot. The number is written on the envelope <b>here</b>, after Keep — so a cancelled shot can never orphan a marked envelope. Blur is flagged automatically.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="review show" style="position:absolute;inset:0">
+        <div class="shot blurry">श्री. व सौ. कुलकर्णी</div>
+        <div class="statusbar on-dark" style="position:relative;z-index:6"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+        <div class="rv-top">
+          <div class="lbl">Write this on the envelope</div>
+          <div class="val">W-128</div>
+        </div>
+        <div class="rv-blur show">⚠ Looks blurry — retake?</div>
+        <div class="rv-bottom">
+          <div class="rv-side">
+            <div class="ic">⟳</div>
+            <div class="tx">Retake<br>same number</div>
+          </div>
+          <div class="keep">✓</div>
+          <div class="rv-side danger">
+            <div class="ic">✕</div>
+            <div class="tx">Cancel<br>drop it</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 4. ENTRIES -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">4</span><span class="t">Entries &amp; amounts</span></div>
+      <div class="d">Used later, calmly, when the envelopes are opened. Pending amounts are surfaced so nothing is missed.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+      <div class="appbar"><span class="back">←</span><h2 style="font-size:19px">Wedding</h2><div class="spacer"></div><div class="act">⇅</div></div>
+      <div class="body">
+        <div class="total-bar">
+          <div><div class="lb">Total so far</div><div class="vl">₹ 4,86,500</div></div>
+          <div class="rt"><div class="n">127</div><div class="s">entries</div></div>
+        </div>
+        <div class="filters">
+          <div class="f on">All 127</div><div class="f">Pending 14</div><div class="f">Cash 6</div>
+        </div>
+
+        <div class="entry">
+          <div class="thumb">PHOTO</div>
+          <div class="en-mid"><div class="en-no">W-127</div><div class="en-nm">Kulkarni kaka</div></div>
+          <div class="en-amt">₹ 5,100</div>
+        </div>
+        <div class="entry">
+          <div class="thumb cash">CASH</div>
+          <div class="en-mid"><div class="en-no">W-126</div><div class="en-nm">no envelope</div></div>
+          <div class="en-amt">₹ 2,000</div>
+        </div>
+        <div class="entry" style="border-color:var(--marigold)">
+          <div class="thumb">PHOTO</div>
+          <div class="en-mid"><div class="en-no">W-125</div><div class="en-nm">name not added</div></div>
+          <div class="en-amt pending">Add amount</div>
+        </div>
+        <div class="entry">
+          <div class="thumb">PHOTO</div>
+          <div class="en-mid"><div class="en-no">W-124</div><div class="en-nm">Joshi family</div></div>
+          <div class="en-amt">₹ 11,000</div>
+        </div>
+        <div class="entry">
+          <div class="thumb">PHOTO</div>
+          <div class="en-mid"><div class="en-no">W-123</div><div class="en-nm">Deshmukh mama</div></div>
+          <div class="en-amt">₹ 21,000</div>
+        </div>
+        <div class="entry" style="opacity:.55">
+          <div class="thumb">PHOTO</div>
+          <div class="en-mid"><div class="en-no">W-122</div><div class="en-nm">Sane aatya</div></div>
+          <div class="en-amt">₹ 5,000</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 5. DETAIL -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">5</span><span class="t">Entry detail</span></div>
+      <div class="d">Photo big enough to read the name off the envelope. Amount first, keypad already up; name and note optional.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+      <div class="appbar"><span class="back">←</span><h2 style="font-size:19px">W-125</h2><div class="spacer"></div><div class="act" style="color:var(--ink-40)">Delete</div></div>
+      <div class="body pad" style="overflow:visible">
+        <div class="photo-big">
+          <div class="tag">W-125</div>
+          <div class="env">श्री. व सौ. जोशी</div>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label>AMOUNT</label>
+          <div class="amt-input"><span class="rs">₹</span><span class="vv">11,000</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>NAME (OPTIONAL)</label>
+          <div class="input ph">Read it off the photo</div>
+        </div>
+      </div>
+      <div class="keypad">
+        <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+        <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+        <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+        <div class="k">⌫</div><div class="k">0</div>
+        <div class="k" style="background:var(--maroon);color:#fff;font-size:15px;font-weight:650">Save</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 6. SUMMARY -->
+  <div class="slot">
+    <div class="slot-head">
+      <div><span class="n">6</span><span class="t">Summary &amp; export</span></div>
+      <div class="d">The payoff screen. Totals per function, what is still missing, and the way to get the data off the phone.</div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⬤</span></div>
+      <div class="appbar"><span class="back">←</span><h2 style="font-size:19px">Summary</h2></div>
+      <div class="body pad">
+        <div class="total-bar" style="padding:18px">
+          <div><div class="lb">Grand total · all functions</div><div class="vl" style="font-size:30px">₹ 11,42,600</div></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="lb">Entries</div><div class="vl">279</div></div>
+          <div class="stat"><div class="lb">Average</div><div class="vl sm">₹ 4,095</div></div>
+        </div>
+
+        <div class="warn">
+          <b>14 amounts still pending.</b> They are counted in the entry count but not in the total above.
+        </div>
+
+        <div class="card" style="padding:4px 16px">
+          <div class="brk"><div class="l">Haldi <span>H · 64</span></div><div class="r">₹ 1,98,100</div></div>
+          <div class="brk"><div class="l">Mehendi <span>M · 88</span></div><div class="r">₹ 4,58,000</div></div>
+          <div class="brk"><div class="l">Wedding <span>W · 127</span></div><div class="r">₹ 4,86,500</div></div>
+        </div>
+
+        <div class="exp-btn">⤓ Export CSV + photos (.zip)</div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <h3>Notes for review</h3>
+  <ul>
+    <li><b>Nothing is typed during capture.</b> Screen 3 has exactly three touch targets, and the shutter is the biggest thing on the screen by a wide margin — it is meant to be hit without looking.</li>
+    <li><b>Keep sits exactly where the shutter was.</b> The common path is two taps in the same spot — closer to a double-tap than to a dialog. The review step costs no wall-clock because the operator is writing the number by hand during exactly that time.</li>
+    <li><b>The number is written on the envelope after Keep, not before.</b> That is why the viewfinder shows it only as a dim hint and the review screen shows it large. It makes Cancel completely safe: a dropped shot can never leave an envelope marked with a number the app does not have.</li>
+    <li><b>Retake and Cancel do the same thing technically</b> — discard, no number consumed. They are separate buttons so the operator never has to reason about which applies.</li>
+    <li><b>Blur is flagged at the moment it matters</b>, on the review screen, while the envelope is still in hand. The "Check photos" filter on screen 4 is only a backstop.</li>
+    <li><b>Prefix is explicit.</b> Screen 2 spells out "H-1, H-2, H-3 …" so there is no ambiguity about what goes on the envelope.</li>
+    <li><b>Pending amounts are a first-class state</b>, not an empty cell — surfaced as a filter on screen 4 and as a warning on screen 6, because a forgotten amount is the likeliest data loss.</li>
+    <li><b>Amounts are shown in Indian grouping</b> (₹ 4,86,500 — lakh/crore, not thousands) throughout.</li>
+    <li><b>"Cash — no envelope" still consumes a serial number</b>, so the sequence never has holes. It is styled distinctly in the list (green thumbnail) so it reads differently at a glance.</li>
+    <li>Colours are marigold + deep maroon — haldi and wedding-sari colours rather than default Material blue. Easy to change; it is one <code>Color.kt</code>.</li>
+  </ul>
+</div>
+
+<script>
+  // The capture loop is the only thing worth feeling, so it is live:
+  // viewfinder -> shot -> review (Keep / Retake / Cancel) -> viewfinder.
+  (function () {
+    var n = 128;          // the number the NEXT kept envelope will get
+    var done = 127;       // committed so far
+    var shots = 0;        // used only to fake an occasional blurry shot
+
+    var review    = document.getElementById('review');
+    var shot      = document.getElementById('shot');
+    var blurWarn  = document.getElementById('blurWarn');
+    var nextNum   = document.getElementById('nextNum');
+    var reviewNum = document.getElementById('reviewNum');
+    var count     = document.getElementById('count');
+
+    function openReview() {
+      shots++;
+      // every third shot comes out blurry, so the flagged state is visible
+      var blurry = (shots % 3 === 0);
+      shot.classList.toggle('blurry', blurry);
+      blurWarn.classList.toggle('show', blurry);
+      reviewNum.textContent = 'W-' + n;
+      review.classList.add('show');
+    }
+
+    function closeReview() { review.classList.remove('show'); }
+
+    function render() {
+      nextNum.textContent = 'W-' + n;
+      count.textContent = done + ' done';
+    }
+
+    document.getElementById('shutter').addEventListener('click', openReview);
+
+    // Keep -> commit, number consumed, next number advances
+    document.getElementById('btnKeep').addEventListener('click', function () {
+      done = n; n = n + 1; render(); closeReview();
+    });
+
+    // Retake -> same number, straight back to the viewfinder
+    document.getElementById('btnRetake').addEventListener('click', closeReview);
+
+    // Cancel -> nothing committed, number released (identical here, by design)
+    document.getElementById('btnCancel').addEventListener('click', closeReview);
+
+    render();
+  })();
+</script>
+
+</body>
+</html>

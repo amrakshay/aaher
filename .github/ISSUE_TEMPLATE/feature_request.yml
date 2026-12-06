@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest something
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the scope section of [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) first.
+        Anything needing a network — sync, accounts, a web view, several phones sharing one
+        number sequence — is deliberately out of scope: the app has no `INTERNET` permission and
+        that is the point, not an oversight.
+
+        The capture loop is also budgeted in taps. A suggestion that adds one needs to say which
+        one it removes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation at the gift table, not the solution you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What did you have in mind?
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: I have read the scope section and believe this fits
+          required: true
+        - label: This needs no network access
+          required: true

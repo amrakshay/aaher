@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Aaher">
+  <rect width="128" height="128" rx="28" fill="#7A1F2B"/>
+
+  <!-- envelope body -->
+  <rect x="26" y="46" width="76" height="46" rx="4" fill="#FFF8ED"/>
+
+  <!-- the fold lines of a closed envelope, seen from the back -->
+  <path d="M26 50 L64 76 L102 50" fill="#F2E7D2"/>
+  <path d="M26 50 L64 76 L102 50" fill="none" stroke="#DCCDAE" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- open flap, marigold -->
+  <path d="M26 46 L64 68 L102 46 L64 32 Z" fill="#E8A317"/>
+  <path d="M26 46 L64 68 L102 46" fill="none" stroke="#C8860A" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- the number written on it, which is the whole point of the app -->
+  <text x="64" y="88" font-family="Inter, Helvetica, Arial, sans-serif" font-size="19"
+        font-weight="700" fill="#7A1F2B" text-anchor="middle">W-128</text>
+</svg>

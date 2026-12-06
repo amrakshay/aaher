@@ -1,0 +1,24 @@
+# Android / Gradle.
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+# The wrapper jar is checked in on purpose, so a clone can build without Gradle installed first.
+!gradle/wrapper/gradle-wrapper.jar
+
+# Exports produced while testing: real envelope photos and real amounts. Nothing
+# from an actual function belongs in a public repository, so the whole folder is
+# ignored rather than trusted to a careful `git add`.
+/dist/
+/exports/
+*.csv
+
+# Editors and OS
+.DS_Store
+.idea/
+*.iml
+.vscode/

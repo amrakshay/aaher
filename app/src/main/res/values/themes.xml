@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything; this exists so the window has a theme before
+         the first frame, and so the launch screen is not white-on-white. -->
+    <style name="Theme.Aaher" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF8ED</item>
+    </style>
+</resources>

@@ -52,11 +52,20 @@ class ContrastTest {
         // The warning is drawn as dark text on a marigold slab precisely
         // because white on marigold is not readable; this is the test that
         // would catch someone "simplifying" it back to white.
-        assertAtLeast(Contrast.AA_BODY, 0x4A3708, Palette.MARIGOLD, "dark on marigold")
+        assertAtLeast(Contrast.AA_BODY, Palette.BARK, Palette.MARIGOLD, "dark on marigold")
         assertTrue(
             "white on marigold must stay rejected",
             Contrast.ratio(Palette.WHITE, Palette.MARIGOLD) < Contrast.AA_BODY,
         )
+    }
+
+    @Test
+    fun `a selected chip`() {
+        // Chips are named in the theme rather than left to Material, whose own
+        // secondaryContainer is lavender. Having chosen the colours, the app
+        // owns their contrast too.
+        assertAtLeast(Contrast.AA_BODY, Palette.BARK, Palette.MARIGOLD_PALE, "chip, light")
+        assertAtLeast(Contrast.AA_BODY, Palette.CREAM, Palette.DARK_CHIP, "chip, dark")
     }
 
     @Test

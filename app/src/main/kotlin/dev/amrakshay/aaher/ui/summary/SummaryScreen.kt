@@ -156,7 +156,7 @@ fun SummaryScreen(
                     if (export is ExportState.Working) {
                         "Writing the file…"
                     } else {
-                        "⤓  Export CSV + photos (.zip)"
+                        "↓  Export CSV + photos (.zip)"
                     },
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(vertical = 6.dp),

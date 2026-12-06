@@ -15,6 +15,19 @@ blur threshold against real envelopes. Milestones are in [docs/PLAN.md](docs/PLA
 
 ### Added
 
+- **Android 7.0 support, and proof of it.** `minSdk` drops from 26 to 24 — the lowest the
+  dependencies allow, not a round number: CameraX and navigation-compose both declare 24 and
+  the manifest merger refuses less. `java.time` below API 26 now comes from core library
+  desugaring. The whole flow was run on an API 24 emulator: 41 envelopes at 1.75s each, 41
+  distinct serials with no gap, 13 MB of a 48 MB heap, no OOM, export and share sheet working
+  ([docs/compatibility.md](docs/compatibility.md)). Android 5 Lollipop was tried and is not
+  reachable — the document records exactly where it stops and why it would be a fork rather
+  than a setting.
+- **`GlyphsTest`.** Every non-ASCII character the UI draws must be on a list of glyphs seen
+  rendering on API 24. Written because the export button's `⤓` drew an empty box there while
+  looking perfect on a modern emulator.
+- **Android lint in CI.** It found three real defects the first time it ran.
+
 - **Field-readiness, the part a desk can answer (M5).** A 200-envelope dry run against the real
   camera stack — median 1.64s per envelope, 205 rows with 205 distinct serials and no gap, no
   crash, nothing left in staging ([docs/dry-run.md](docs/dry-run.md)). The app killed mid-review
@@ -26,6 +39,20 @@ blur threshold against real envelopes. Milestones are in [docs/PLAN.md](docs/PLA
   black rather than 35% because of it.
 - Tap targets that were under 48dp — the capture screen's back pill and the entries filters —
   are not any more.
+
+### Fixed
+
+- **The launcher icon did not exist below API 26.** The only icon resources lived in
+  `mipmap-anydpi-v26`, which Android 7 never looks at; a `layer-list` fallback now covers 24
+  and 25, reusing the same vector.
+- **The export button drew a tofu box on Android 7** (U+2913 → U+2193).
+- **Auto-backup rules silently did nothing.** `<exclude domain="external" path="." />` is not
+  valid — `"."` is not inside an included path — so lint rejected it. An `<include>` already
+  excludes everything else, so the line was removed rather than repaired.
+- **Chips were Material's default lavender**, because the theme never named
+  `secondaryContainer`. They are marigold now, contrast asserted like the rest of the palette.
+- **A literal U+FEFF sat in `Csv.kt`'s source** where the escape `\uFEFF` was meant. Same
+  bytes out, no invisible character in the file.
 
 ### Changed
 

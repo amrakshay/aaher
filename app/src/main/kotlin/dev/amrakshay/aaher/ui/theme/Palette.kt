@@ -18,8 +18,13 @@ internal object Palette {
     const val INK = 0x1A1512
     const val WHITE = 0xFFFFFF
 
+    /** Selected chips. Material's own secondaryContainer is lavender. */
+    const val MARIGOLD_PALE = 0xF6E2B4
+    const val BARK = 0x4A3708
+
     const val DARK_BACKGROUND = 0x14110E
     const val DARK_SURFACE = 0x1F1B16
+    const val DARK_CHIP = 0x4A2A1A
 
     /** The capture screen's own: white on whatever the camera sees. */
     const val SCRIM_BLACK = 0x000000

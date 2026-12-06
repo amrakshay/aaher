@@ -130,9 +130,10 @@ the person at the table needs to know, and how to get the data off afterwards.
 |---|---|
 | Builds | `./gradlew testDebugUnitTest assembleDebug` on macOS (JDK 21, SDK 37.2, build-tools 37.0.0) and on CI |
 | Permissions | the built APK asks for `CAMERA` and nothing else — checked on every CI run |
-| Tests | 90, including 50 concurrent serial allocations asserting no duplicate and no gap |
+| Tests | 92, including 50 concurrent serial allocations asserting no duplicate and no gap |
 | Emulator | the whole flow, and a **200-envelope dry run**: median 1.64s per envelope, 205 rows with 205 distinct serials, no crash ([docs/dry-run.md](docs/dry-run.md)) |
 | Killed mid-envelope | no row written, no number burned, staging cleared |
+| Oldest Android | **Android 7.0 (API 24)**, the floor the dependencies allow: 41 envelopes at 1.75s each, 13 MB of a 48 MB heap, no OOM, export and share sheet working ([docs/compatibility.md](docs/compatibility.md)) |
 | **Not yet** | **a real phone, at a real function.** Sun, battery over a whole evening, and the blur threshold against real envelopes are all untested — see [docs/dry-run.md](docs/dry-run.md) §3 |
 
 Honest status: everything in "How it works" is implemented and has been exercised at the scale

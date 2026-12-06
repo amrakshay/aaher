@@ -23,6 +23,11 @@ private val LightColors = lightColorScheme(
     onPrimary = Color.White,
     secondary = Marigold,
     onSecondary = Color.White,
+    // Named explicitly because FilterChip paints its selected state from
+    // secondaryContainer, and Material's own default for it is lavender — which
+    // is how the date chips were coming out purple in a marigold-and-maroon app.
+    secondaryContainer = opaque(Palette.MARIGOLD_PALE),
+    onSecondaryContainer = opaque(Palette.BARK),
     background = Cream,
     onBackground = Ink,
     surface = Color.White,
@@ -34,9 +39,11 @@ private val DarkColors = darkColorScheme(
     onPrimary = Ink,
     secondary = MaroonLight,
     onSecondary = Color.White,
-    background = Color(0xFF14110E),
+    secondaryContainer = opaque(Palette.DARK_CHIP),
+    onSecondaryContainer = opaque(Palette.CREAM),
+    background = opaque(Palette.DARK_BACKGROUND),
     onBackground = Cream,
-    surface = Color(0xFF1F1B16),
+    surface = opaque(Palette.DARK_SURFACE),
     onSurface = Cream,
 )
 

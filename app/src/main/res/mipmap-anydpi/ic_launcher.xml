@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon on API 24 and 25, which cannot read <adaptive-icon>.
+     mipmap-anydpi-v26 wins from API 26 up; this is what the other two see.
+     The framework has rendered <vector> natively since API 21, so the same
+     foreground is reused rather than a second drawing being kept in step. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

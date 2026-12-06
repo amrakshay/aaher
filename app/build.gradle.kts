@@ -23,9 +23,12 @@ android {
 
     defaultConfig {
         applicationId = "dev.amrakshay.aaher"
-        // Android 8. The app is handed to whoever is sitting at the gift table,
-        // which is not reliably a new phone.
-        minSdk = 26
+        // Android 7.0. The app is handed to whoever is sitting at the gift
+        // table, which is not reliably a new phone — so this is the lowest API
+        // the dependencies allow, not a comfortable number. CameraX 1.7 and
+        // navigation-compose 2.10 both declare minSdk 24 and the manifest
+        // merger refuses anything lower; see docs/compatibility.md.
+        minSdk = 24
         targetSdk = 36
         versionCode = major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt()
         versionName = rawVersion
@@ -60,6 +63,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // java.time is used throughout (function dates, export timestamps, photo
+    // folder names) and only exists in the platform from API 26. Desugaring
+    // supplies it on 24 and 25 rather than forcing a second date API into the
+    // code for the sake of two API levels.
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // Robolectric needs the real android resources and manifest to stand up an
@@ -99,6 +110,8 @@ tasks.withType<Test>().configureEach {
 
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

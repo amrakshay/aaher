@@ -49,7 +49,7 @@ produces an 11 MB debug APK.
 | Async | Coroutines + Flow | Standard; keeps capture off the main thread |
 | DI | **None** — manual construction | 5 screens and 2 tables. A DI framework would be pure ceremony here |
 | Navigation | Compose Navigation | Five destinations, no deep links |
-| Min / target SDK | `minSdk 26`, `targetSdk 34`, `compileSdk 34` | API 26 (Android 8) covers essentially every phone that will be at the wedding |
+| Min / target SDK | `minSdk 24`, `targetSdk 36`, `compileSdk 37` | 24 is not a preference: CameraX and navigation-compose both declare it and the merger refuses less. `java.time` below 26 comes from core library desugaring. Lollipop is a fork, not a setting — [compatibility.md](compatibility.md) |
 
 **Deliberately not used:** Hilt, Retrofit, any network library, any analytics, any crash
 reporter, any auth. The app requests **no `INTERNET` permission at all** — that is the

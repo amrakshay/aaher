@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The database is small and worth backing up; the photos are not, and would
-     blow the backup quota. They are on the phone and in the exported ZIP. -->
+<!-- Only the database is backed up. Naming an <include> already excludes
+     everything else, photos included: they would blow the backup quota, and
+     they are on the phone and in the exported ZIP.
+
+     Note this is Android's own cloud backup, run by the system rather than by
+     this app — the app has no INTERNET permission and still could not upload
+     anything itself. -->
 <full-backup-content>
     <include domain="database" path="." />
-    <exclude domain="external" path="." />
 </full-backup-content>

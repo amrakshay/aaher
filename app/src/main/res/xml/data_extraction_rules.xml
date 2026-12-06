@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Cloud: the database only, for the same reason as backup_rules.xml. -->
     <cloud-backup>
         <include domain="database" path="." />
-        <exclude domain="external" path="." />
     </cloud-backup>
+    <!-- Phone-to-phone transfer is local and unmetered, so the photos come too:
+         a new phone should hold the whole function, not just the ledger. -->
     <device-transfer>
         <include domain="database" path="." />
         <include domain="external" path="." />

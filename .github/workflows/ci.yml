@@ -39,6 +39,11 @@ jobs:
       - name: Build
         run: ./gradlew assembleDebug --console=plain
 
+      - name: Lint
+        # Android lint, not style: it is what caught a launcher icon that did
+        # not exist below API 26 and backup rules that silently did nothing.
+        run: ./gradlew :app:lintDebug
+
       - name: Check the app still cannot reach a network
         run: |
           # "Fully offline" is the product's main promise and the reason there is

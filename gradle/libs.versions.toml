@@ -16,6 +16,8 @@ navigation = "2.10.2"
 robolectric = "4.18.1"
 androidxTestCore = "1.7.0"
 junit = "4.13.2"
+# Backports java.time (and more) to API 24/25.
+desugarJdkLibs = "2.1.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -47,6 +49,7 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 # Room talks to real SQLite, so the allocator test needs an Android runtime.
 # Robolectric gives it one on the JVM, so CI covers the race without an emulator.

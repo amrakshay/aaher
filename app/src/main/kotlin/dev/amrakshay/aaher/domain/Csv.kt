@@ -16,7 +16,7 @@ object Csv {
      * reader tolerates the mark. The couple will open this on whatever laptop is
      * in the house, so the mark goes in.
      */
-    const val BOM = "﻿"
+    const val BOM = "\uFEFF"
 
     fun field(value: Any?): String {
         val text = value?.toString() ?: return ""

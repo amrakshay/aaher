@@ -32,7 +32,7 @@ import java.util.Locale
  * cancelled shot is a deleted staging file and nothing else, so the app's
  * numbering and the physical envelopes cannot drift apart.
  */
-class PhotoStore(private val root: File) {
+class PhotoStore(val root: File) {
 
     constructor(context: Context) : this(
         requireNotNull(context.getExternalFilesDir(null)) {

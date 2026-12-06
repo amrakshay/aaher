@@ -9,10 +9,21 @@ configure time, so the APK and the repository cannot ship disagreeing numbers.
 
 ## [Unreleased]
 
-The app records a function end to end — capture, amounts, totals — and what is missing is the
-export. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
+The app does the whole job on a desk — capture, amounts, totals, export. What is left is proving
+it on a real phone at a real function. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
 
 ### Added
+
+- **Export (M4).** A summary screen with the grand total, the average over the envelopes that
+  have been opened, and a per-function breakdown; from there, one ZIP through the share sheet
+  containing `aaher.csv`, the photo folders (replaced versions included, since they were kept
+  precisely so a worse retake could be undone) and a plain README for whoever opens the archive
+  in a year. The CSV carries both `amount_paise`, the exact integer the app stored, and
+  `amount_rupees` for reading, so a total computed from the file can be checked against the one
+  the app showed; a pending amount is blank in both, never zero. It is written with a byte-order
+  mark so a spreadsheet reads Devanagari names as UTF-8. The export copies and never deletes, so
+  it can be run halfway through a function, or twice. The file is handed over through a
+  `FileProvider` scoped to one cache folder — the photos and the database are not shared.
 
 - **Entries and amounts (M3).** The entries screen lists what was collected with thumbnails, a
   running total and filters for **Pending**, **Cash** and **Check photos**; the total counts only

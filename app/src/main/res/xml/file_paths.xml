@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The only thing the app ever hands to another app: the export ZIP in the
+  cache. The photo folder and the database are deliberately NOT shared here —
+  a FileProvider path is a hole in the app's storage, and this one is the size
+  of exactly one file.
+-->
+<paths>
+    <cache-path name="exports" path="exports/" />
+</paths>

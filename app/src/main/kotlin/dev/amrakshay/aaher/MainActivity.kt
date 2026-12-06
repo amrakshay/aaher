@@ -43,6 +43,8 @@ import dev.amrakshay.aaher.ui.entries.EntryDetailViewModel
 import dev.amrakshay.aaher.ui.function.NewFunctionScreen
 import dev.amrakshay.aaher.ui.home.HomeScreen
 import dev.amrakshay.aaher.ui.home.HomeViewModel
+import dev.amrakshay.aaher.ui.summary.SummaryScreen
+import dev.amrakshay.aaher.ui.summary.SummaryViewModel
 import dev.amrakshay.aaher.ui.theme.AaherTheme
 import kotlinx.coroutines.launch
 
@@ -54,6 +56,7 @@ private const val NEW_FUNCTION = "new-function"
 private const val CAPTURE = "capture/{functionId}?retakeEntryId={retakeEntryId}"
 private const val ENTRIES = "entries/{functionId}"
 private const val ENTRY_DETAIL = "entry/{entryId}"
+private const val SUMMARY = "summary"
 
 class MainActivity : ComponentActivity() {
 
@@ -91,7 +94,13 @@ private fun AaherApp(repo: AaherRepository) {
                 // one stray tap from a photo is the worse default.
                 onOpenFunction = { id -> nav.navigate("entries/$id") },
                 onNewFunction = { nav.navigate(NEW_FUNCTION) },
+                onSummary = { nav.navigate(SUMMARY) },
             )
+        }
+
+        composable(SUMMARY) {
+            val vm: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory(repo))
+            SummaryScreen(viewModel = vm, onBack = { nav.popBackStack() })
         }
 
         composable(NEW_FUNCTION) {

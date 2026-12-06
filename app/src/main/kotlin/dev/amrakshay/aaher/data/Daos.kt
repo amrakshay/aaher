@@ -24,6 +24,9 @@ interface FunctionDao {
 
     @Query("SELECT * FROM functions WHERE id = :id")
     suspend fun byId(id: Long): FunctionEntity?
+
+    @Query("SELECT * FROM functions ORDER BY dateEpochDay ASC, id ASC")
+    suspend fun listAll(): List<FunctionEntity>
 }
 
 /** What the home screen shows per function, in one query rather than N. */

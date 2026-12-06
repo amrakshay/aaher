@@ -102,6 +102,36 @@ class AaherRepository(
         }
     }
 
+    /**
+     * Everything, for the export: each function with its entries in order.
+     */
+    suspend fun everything(): List<FunctionWithEntries> = withContext(Dispatchers.IO) {
+        db.functions().listAll().map { function ->
+            FunctionWithEntries(function, db.entries().listByFunction(function.id))
+        }
+    }
+
+    /**
+     * Writes the export ZIP into [cacheDir] and returns it.
+     *
+     * It goes in the cache rather than next to the photos: the file is a copy
+     * meant to be handed to another app, and leaving old ones in the data folder
+     * would grow without limit. Nothing is deleted from the phone by exporting.
+     */
+    suspend fun exportZip(cacheDir: File, nowMillis: Long = System.currentTimeMillis()): File =
+        withContext(Dispatchers.IO) {
+            val dir = File(cacheDir, "exports").apply { mkdirs() }
+            // One export at a time is enough to keep; the share sheet copies
+            // what it needs before the next one is written.
+            dir.listFiles().orEmpty().forEach { it.delete() }
+            Exporter.writeZip(
+                data = everything(),
+                photoRoot = photos.root,
+                destination = File(dir, Exporter.fileName(nowMillis)),
+                nowMillis = nowMillis,
+            )
+        }
+
     /** Throws away a shot nobody kept. Takes no number and writes no row. */
     suspend fun discard(staged: File?) = withContext(Dispatchers.IO) {
         staged?.let { photos.discard(it) }

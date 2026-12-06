@@ -101,15 +101,33 @@ surfaced rather than left as a blank cell.
 
 ## 6. Getting the data off the phone
 
-**Summary → Export CSV + photos (.zip).** The CSV has one row per entry:
+**Summary → Export CSV + photos (.zip)**, then pick where it goes in the share sheet. Inside the
+ZIP:
 
 ```
-function,prefix,serial,display_number,kind,captured_at,amount_inr,giver_name,note,photo
-Wedding,W,128,W-128,envelope,2026-12-14T19:42:11,5100,Kulkarni kaka,,W-128.jpg
+aaher.csv
+photos/2026-12-14_wedding/W-1.jpg
+photos/2026-12-14_wedding/W-1_prev1.jpg     <- a photo a retake replaced
+README.txt
 ```
 
-It opens in Excel or Google Sheets. The ZIP has the photos, named by their number, so a row and
-its photo are matched by the filename.
+The CSV has one row per entry and opens in Excel or Google Sheets:
+
+```
+function,function_date,number,serial,kind,amount_rupees,amount_paise,giver_name,note,photo,captured_at,retakes,photo_flagged
+Wedding,2026-12-14,W-128,128,envelope,5100,510000,Kulkarni kaka,,2026-12-14_wedding/W-128.jpg,2026-12-14 19:42:11,0,
+```
+
+Two amount columns on purpose: `amount_paise` is the exact integer the app stored, and
+`amount_rupees` is the same number in a form you can read. If a total you compute from the CSV
+disagrees with the one the app showed, the paise column is the one to trust. An envelope nobody
+has opened is **blank** in both, never zero, so summing the column cannot quietly include it.
+
+`photo` matches a path inside `photos/`, so a row and its picture always find each other.
+
+**The export copies; it never deletes.** Nothing leaves the phone's own storage by exporting, so
+you can run it halfway through a function, run it again an hour later, and run it once more at
+the end.
 
 You can also copy the folder straight off the phone over USB — the photos are in the app's own
 folder under `Android/data/dev.amrakshay.aaher/files/`, one folder per function.

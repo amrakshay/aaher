@@ -125,7 +125,11 @@ private fun FunctionRow(row: FunctionRowState, onClick: () -> Unit) {
                 Text(
                     buildString {
                         append(LocalDate.ofEpochDay(row.function.dateEpochDay).format(DATE))
-                        if (row.pendingCount > 0) append(" · ${row.pendingCount} amounts pending")
+                        if (row.pendingCount == 1) {
+                            append(" · 1 amount pending")
+                        } else if (row.pendingCount > 1) {
+                            append(" · ${row.pendingCount} amounts pending")
+                        }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),

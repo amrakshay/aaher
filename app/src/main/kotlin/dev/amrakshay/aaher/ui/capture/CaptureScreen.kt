@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -96,6 +97,10 @@ fun CaptureScreen(
         cameraReady = true
     }
 
+    LaunchedEffect(state.finished) {
+        if (state.finished) onDone()
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 
@@ -105,6 +110,7 @@ fun CaptureScreen(
                 number = state.nextNumber,
                 suspectBlurry = stage.suspectBlurry,
                 isCash = stage.kind == EntryKind.CASH,
+                isRetake = state.isRetake,
                 onKeep = viewModel::onKeep,
                 onRetake = viewModel::onRetake,
                 onCancel = viewModel::onCancel,
@@ -190,7 +196,7 @@ private fun ViewfinderOverlay(
             // invite writing it before the shot is kept, and a Cancel would then
             // orphan a marked envelope.
             Text(
-                "NEXT NUMBER",
+                if (state.isRetake) "RE-SHOOTING" else "NEXT NUMBER",
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -217,9 +223,21 @@ private fun ViewfinderOverlay(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SideButton("₹", "Cash\nno envelope", onCash, enabled = cameraReady && !state.isBusy)
+            // A retake is about one envelope that already has its number. Cash
+            // and Undo belong to the main loop and would only be mis-taps here.
+            if (state.isRetake) {
+                SideButton("✕", "Cancel\nkeep old", onBack)
+            } else {
+                SideButton("₹", "Cash\nno envelope", onCash, enabled = cameraReady && !state.isBusy)
+            }
             Shutter(enabled = cameraReady && !state.isBusy, onClick = onShutter)
-            SideButton("↩", "Undo\nlast", onUndo, enabled = state.canUndo)
+            if (!state.isRetake) {
+                SideButton("↩", "Undo\nlast", onUndo, enabled = state.canUndo)
+            } else {
+                // Keeps the shutter centred without drawing a dead button the
+                // operator would try to press.
+                Spacer(Modifier.size(66.dp))
+            }
         }
     }
 }
@@ -229,6 +247,7 @@ private fun ReviewOverlay(
     number: String,
     suspectBlurry: Boolean,
     isCash: Boolean,
+    isRetake: Boolean,
     onKeep: () -> Unit,
     onRetake: () -> Unit,
     onCancel: () -> Unit,
@@ -239,7 +258,11 @@ private fun ReviewOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                if (isCash) "CASH — NO ENVELOPE" else "WRITE THIS ON THE ENVELOPE",
+                when {
+                    isRetake -> "REPLACES THE PHOTO OF"
+                    isCash -> "CASH — NO ENVELOPE"
+                    else -> "WRITE THIS ON THE ENVELOPE"
+                },
                 color = Color.White.copy(alpha = 0.75f),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,

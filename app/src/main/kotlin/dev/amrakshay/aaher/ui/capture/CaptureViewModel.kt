@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import dev.amrakshay.aaher.data.AaherRepository
+import dev.amrakshay.aaher.data.EntryEntity
 import dev.amrakshay.aaher.data.EntryKind
 import dev.amrakshay.aaher.data.FunctionEntity
 import dev.amrakshay.aaher.domain.Sharpness
@@ -51,7 +52,16 @@ data class CaptureUiState(
     val justKept: String? = null,
     val canUndo: Boolean = false,
     val error: String? = null,
+    /**
+     * Set when this screen was opened to re-shoot one existing envelope. The
+     * serial does not move and no new row is written — the number is already in
+     * pen on the envelope.
+     */
+    val retakeOf: EntryEntity? = null,
+    /** A retake has been kept; the screen's work is done. */
+    val finished: Boolean = false,
 ) {
+    val isRetake: Boolean get() = retakeOf != null
     val isReviewing: Boolean get() = stage is CaptureStage.Review
     val isBusy: Boolean get() = stage is CaptureStage.Capturing
 }
@@ -59,6 +69,7 @@ data class CaptureUiState(
 class CaptureViewModel(
     private val repo: AaherRepository,
     private val functionId: Long,
+    private val retakeEntryId: Long? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CaptureUiState())
@@ -76,6 +87,8 @@ class CaptureViewModel(
             // Shots abandoned by a crash or by the app being killed mid-review
             // belong to nobody. Clearing them here is the only safe moment.
             repo.photos.clearStaging()
+            val retakeOf = retakeEntryId?.let { repo.entry(it) }
+            _state.update { it.copy(retakeOf = retakeOf) }
             refresh(function)
         }
     }
@@ -86,12 +99,15 @@ class CaptureViewModel(
             return
         }
         val next = repo.nextSerialHint(function.id)
+        val retakeOf = _state.value.retakeOf
         _state.update {
             it.copy(
                 function = function,
-                nextNumber = displayNumber(function.prefix, next),
+                // In a retake the number on screen is the envelope's own, not
+                // the next one: that is the number being re-photographed.
+                nextNumber = displayNumber(function.prefix, retakeOf?.serial ?: next),
                 keptCount = next - 1,
-                canUndo = next > 1,
+                canUndo = retakeOf == null && next > 1,
                 error = null,
             )
         }
@@ -137,6 +153,22 @@ class CaptureViewModel(
     fun onKeep() {
         val review = _state.value.stage as? CaptureStage.Review ?: return
         val function = _state.value.function ?: return
+        val retakeOf = _state.value.retakeOf
+
+        if (retakeOf != null) {
+            val staged = review.staged ?: return
+            viewModelScope.launch {
+                runCatching { repo.retake(function, retakeOf, staged) }
+                    .onSuccess { _state.update { s -> s.copy(finished = true) } }
+                    .onFailure { e ->
+                        _state.update { s ->
+                            s.copy(error = e.message ?: "Could not replace that photo.")
+                        }
+                    }
+            }
+            return
+        }
+
         // Leave the review screen up until the row is written: the number it
         // shows must be the number that was actually taken.
         viewModelScope.launch {
@@ -183,9 +215,10 @@ class CaptureViewModel(
     class Factory(
         private val repo: AaherRepository,
         private val functionId: Long,
+        private val retakeEntryId: Long? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CaptureViewModel(repo, functionId) as T
+            CaptureViewModel(repo, functionId, retakeEntryId) as T
     }
 }

@@ -26,7 +26,11 @@ class AaherRepository(
     fun observeEntries(functionId: Long): Flow<List<EntryEntity>> =
         db.entries().observeByFunction(functionId)
 
+    fun observeEntry(id: Long): Flow<EntryEntity?> = db.entries().observeById(id)
+
     suspend fun function(id: Long): FunctionEntity? = db.functions().byId(id)
+
+    suspend fun entry(id: Long): EntryEntity? = db.entries().byId(id)
 
     suspend fun createFunction(
         name: String,
@@ -121,6 +125,60 @@ class AaherRepository(
 
     suspend fun setName(entry: EntryEntity, name: String?) =
         db.entries().update(entry.copy(giverName = name?.trim()?.ifEmpty { null }))
+
+    /** Both fields of the detail screen, in one write. */
+    suspend fun saveDetails(entry: EntryEntity, amountPaise: Long?, name: String?) =
+        db.entries().update(
+            entry.copy(
+                amountPaise = amountPaise,
+                giverName = name?.trim()?.ifEmpty { null },
+            ),
+        )
+
+    /** "This photo is fine" — takes the entry out of the Check photos list. */
+    suspend fun setPhotoChecked(entry: EntryEntity, checked: Boolean) =
+        db.entries().update(entry.copy(photoChecked = checked))
+
+    /**
+     * Replaces the photo of an entry that is already numbered.
+     *
+     * The serial does not move: the envelope has the number written on it in
+     * pen. [PhotoStore.commit] keeps the photo being replaced as `W-12_prev1.jpg`
+     * until export, because "the retake came out worse" is a real thing. The
+     * check flag is cleared so a retake that is also blurry comes back into the
+     * Check photos list rather than being taken as settled.
+     */
+    suspend fun retake(
+        function: FunctionEntity,
+        entry: EntryEntity,
+        staged: File,
+    ): EntryEntity = withContext(Dispatchers.IO) {
+        val sharpness = runCatching { PhotoAnalysis.sharpnessOf(staged) }.getOrNull()
+        val path = photos.commit(staged, function, entry.serial)
+        val updated = entry.copy(
+            photoPath = path,
+            sharpness = sharpness,
+            photoChecked = false,
+            retakeCount = entry.retakeCount + 1,
+        )
+        db.entries().update(updated)
+        updated
+    }
+
+    /**
+     * Deletes one entry and its photos.
+     *
+     * The number is **not** given back and nothing is renumbered: it is written
+     * on a physical envelope somewhere, and a gap in the series is a far smaller
+     * problem than two envelopes carrying the same number. Undo on the capture
+     * screen is the one path that releases a serial, and only for the most
+     * recent entry.
+     */
+    suspend fun deleteEntry(function: FunctionEntity, entry: EntryEntity) =
+        withContext(Dispatchers.IO) {
+            db.entries().delete(entry)
+            photos.deleteFor(function, entry.serial)
+        }
 
     companion object {
         @Volatile

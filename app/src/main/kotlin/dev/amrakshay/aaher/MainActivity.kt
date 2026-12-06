@@ -36,15 +36,24 @@ import androidx.navigation.navArgument
 import dev.amrakshay.aaher.data.AaherRepository
 import dev.amrakshay.aaher.ui.capture.CaptureScreen
 import dev.amrakshay.aaher.ui.capture.CaptureViewModel
+import dev.amrakshay.aaher.ui.entries.EntriesScreen
+import dev.amrakshay.aaher.ui.entries.EntriesViewModel
+import dev.amrakshay.aaher.ui.entries.EntryDetailScreen
+import dev.amrakshay.aaher.ui.entries.EntryDetailViewModel
 import dev.amrakshay.aaher.ui.function.NewFunctionScreen
 import dev.amrakshay.aaher.ui.home.HomeScreen
 import dev.amrakshay.aaher.ui.home.HomeViewModel
 import dev.amrakshay.aaher.ui.theme.AaherTheme
 import kotlinx.coroutines.launch
 
+/** Navigation arguments are primitives, so "no entry" needs a value. */
+private const val NO_ENTRY = -1L
+
 private const val HOME = "home"
 private const val NEW_FUNCTION = "new-function"
-private const val CAPTURE = "capture/{functionId}"
+private const val CAPTURE = "capture/{functionId}?retakeEntryId={retakeEntryId}"
+private const val ENTRIES = "entries/{functionId}"
+private const val ENTRY_DETAIL = "entry/{entryId}"
 
 class MainActivity : ComponentActivity() {
 
@@ -76,7 +85,11 @@ private fun AaherApp(repo: AaherRepository) {
             val vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory(repo))
             HomeScreen(
                 viewModel = vm,
-                onOpenFunction = { id -> nav.navigate("capture/$id") },
+                // Home opens the list, not the camera. During a function nobody
+                // comes back here — the capture screen stays up — so the one
+                // time this matters is resuming, and landing in a live camera
+                // one stray tap from a photo is the worse default.
+                onOpenFunction = { id -> nav.navigate("entries/$id") },
                 onNewFunction = { nav.navigate(NEW_FUNCTION) },
             )
         }
@@ -96,13 +109,24 @@ private fun AaherApp(repo: AaherRepository) {
 
         composable(
             CAPTURE,
-            arguments = listOf(navArgument("functionId") { type = NavType.LongType }),
+            arguments = listOf(
+                navArgument("functionId") { type = NavType.LongType },
+                navArgument("retakeEntryId") {
+                    type = NavType.LongType
+                    defaultValue = NO_ENTRY
+                },
+            ),
         ) { entry ->
             val functionId = entry.arguments?.getLong("functionId") ?: return@composable
+            val retakeId = entry.arguments?.getLong("retakeEntryId") ?: NO_ENTRY
             KeepScreenOn()
             WithCameraPermission {
                 val vm: CaptureViewModel = viewModel(
-                    factory = CaptureViewModel.Factory(repo, functionId),
+                    factory = CaptureViewModel.Factory(
+                        repo,
+                        functionId,
+                        retakeId.takeIf { it != NO_ENTRY },
+                    ),
                 )
                 CaptureScreen(
                     viewModel = vm,
@@ -110,6 +134,52 @@ private fun AaherApp(repo: AaherRepository) {
                     onDone = { nav.popBackStack() },
                 )
             }
+        }
+
+        composable(
+            ENTRIES,
+            arguments = listOf(navArgument("functionId") { type = NavType.LongType }),
+        ) { entry ->
+            val functionId = entry.arguments?.getLong("functionId") ?: return@composable
+            val vm: EntriesViewModel = viewModel(
+                factory = EntriesViewModel.Factory(repo, functionId),
+            )
+            EntriesScreen(
+                viewModel = vm,
+                photos = repo.photos,
+                onOpenEntry = { id -> nav.navigate("entry/$id") },
+                onCapture = { nav.navigate("capture/$functionId") },
+                onBack = { nav.popBackStack() },
+            )
+        }
+
+        composable(
+            ENTRY_DETAIL,
+            arguments = listOf(navArgument("entryId") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val entryId = backStackEntry.arguments?.getLong("entryId") ?: return@composable
+            val vm: EntryDetailViewModel = viewModel(
+                factory = EntryDetailViewModel.Factory(repo, entryId),
+            )
+            // Coming back from a retake, the row on screen is stale: the photo
+            // changed under it.
+            val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+            androidx.compose.runtime.DisposableEffect(lifecycle) {
+                val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                    if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) vm.reload()
+                }
+                lifecycle.addObserver(observer)
+                onDispose { lifecycle.removeObserver(observer) }
+            }
+            EntryDetailScreen(
+                viewModel = vm,
+                photos = repo.photos,
+                onRetake = { id ->
+                    val fid = vm.state.value.entry?.functionId ?: return@EntryDetailScreen
+                    nav.navigate("capture/$fid?retakeEntryId=$id")
+                },
+                onBack = { nav.popBackStack() },
+            )
         }
     }
 }

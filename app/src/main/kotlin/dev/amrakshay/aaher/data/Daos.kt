@@ -65,6 +65,10 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     suspend fun byId(id: Long): EntryEntity?
 
+    /** The detail screen follows one row, so a retake elsewhere shows up here. */
+    @Query("SELECT * FROM entries WHERE id = :id")
+    fun observeById(id: Long): Flow<EntryEntity?>
+
     @Query("SELECT * FROM entries WHERE functionId = :functionId AND serial = :serial")
     suspend fun bySerial(functionId: Long, serial: Int): EntryEntity?
 

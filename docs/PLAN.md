@@ -3,7 +3,7 @@
 Companion to [SPEC.md](SPEC.md), which holds the problem statement and the locked product
 decisions. This document covers **how** we build it.
 
-Status: M0, M1 and M2 done, M3 next · Date: 2026-12-06
+Status: M0–M3 done, M4 next · Date: 2026-12-06
 
 ---
 
@@ -98,7 +98,7 @@ aaher/
           home/     HomeScreen.kt      HomeViewModel.kt              (M2)
           function/ NewFunctionScreen.kt                             (M2)
           capture/  CaptureScreen.kt   ReviewScreen.kt               (M2)
-          entries/  EntriesScreen.kt   EntryDetailScreen.kt          (M3)
+          entries/  EntriesScreen.kt   EntryDetailScreen.kt           ✓
           summary/  SummaryScreen.kt                                 (M4)
     schemas/                    # exported Room schema, committed for migrations  ✓
     src/test/kotlin/dev/amrakshay/aaher/
@@ -238,7 +238,7 @@ spot — closer to a double-tap than to a dialog.
 | **M0** ✓ | Build skeleton | Gradle project, `./gradlew testDebugUnitTest assembleDebug` green, debug APK produced, CI and release workflows in place | Proves the toolchain end to end before any logic exists. Highest-risk step, done first. **Done 2026-12-06**; not yet launched on the emulator |
 | **M1** ✓ | Data layer | Room DB, DAOs, `SerialAllocator`, `Money`; 20 unit tests green | Everything depends on numbering being correct. **Done 2026-12-06** |
 | **M2** ✓ | Capture | Home → New function → Capture → Review (Keep/Retake/Cancel); photos on disk, numbers on screen, undo | This is the app. Once this works it is already useful. **Done 2026-12-06**, walked through on an emulator |
-| **M3** | Entries + amounts | List, detail, amount and name entry, running total, retake of a committed entry, blur flagging + "Check photos" filter | Makes the data worth having, and makes bad photos findable while the envelopes are still in the tray |
+| **M3** ✓ | Entries + amounts | List, detail, amount and name entry, running total, retake of a committed entry, blur flagging + "Check photos" filter | Makes the data worth having, and makes bad photos findable while the envelopes are still in the tray. **Done 2026-12-06**, walked through on an emulator |
 | **M4** | Export | CSV + ZIP, share sheet | The "get it off the phone" escape hatch |
 | **M5** | Field-readiness | Bright-light contrast pass, large tap targets, keep-screen-on, process-death test, a 200-envelope dry run | A wedding is a single-shot event. It gets tested before it gets used |
 
@@ -290,10 +290,14 @@ No UI unit tests for Compose layouts. They cost more than they catch at this siz
 ## 10. What happens next
 
 1. ~~HTML mocks of all the screens, reviewed and corrected.~~ Done — `docs/mocks/index.html`.
-2. ~~M0 build skeleton.~~ Done — builds and tests green here; **not yet launched on the
-   emulator**, which is the one part of M0 still unverified.
+2. ~~M0 build skeleton.~~ Done — builds, tests green, and since M2 the app has been installed
+   and driven on an emulator.
 3. ~~M1: the Room schema and `SerialAllocator`, with the concurrent-tap test.~~ Done — 20 tests
    green, schema exported to `app/schemas/` and committed.
 4. ~~M2: the capture loop — CameraX, the review screen, photos on disk, undo.~~ Done — walked
    through on an emulator: create a function, capture, Keep, Retake, Cancel, Undo, and cash.
-5. Then M3→M5 in order.
+5. ~~M3: entries, amounts, retake of a committed entry, the "Check photos" filter.~~ Done —
+   walked through on an emulator: amount typed on the app's own keypad and saved, the running
+   total and filter counts following it, a retake replacing the photo while keeping the number.
+6. Then M4 (export) and M5 (field-readiness) in order. If the wedding turns out to be close, M5
+   comes first: amounts can be typed afterwards from the photos, a lost queue cannot.

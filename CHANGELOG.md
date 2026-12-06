@@ -9,10 +9,21 @@ configure time, so the APK and the repository cannot ship disagreeing numbers.
 
 ## [Unreleased]
 
-The capture loop works end to end; what is missing is the entries list, amounts and export.
-Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
+The app records a function end to end — capture, amounts, totals — and what is missing is the
+export. Milestones are in [docs/PLAN.md](docs/PLAN.md) §7.
 
 ### Added
+
+- **Entries and amounts (M3).** The entries screen lists what was collected with thumbnails, a
+  running total and filters for **Pending**, **Cash** and **Check photos**; the total counts only
+  envelopes that have been opened, and says how many it is leaving out, because a total that
+  looks complete and is not is the one number here that can mislead. The detail screen shows the
+  photo large enough to read a name off, with the app's own digit keypad for the amount — large
+  keys, always in the same place, and nothing but digits can reach a money field. A committed
+  entry can be re-photographed without moving its number, and the photo it replaces is kept until
+  export. Deleting an entry asks first and explains that the number is not given back: an
+  envelope with that number written on it may still exist, and two envelopes carrying the same
+  number cannot be untangled afterwards.
 
 - **The capture loop (M2).** Home → New function → Capture. One tap photographs an envelope, the
   review step shows the number large with **Keep / Retake / Cancel**, and only Keep takes a
